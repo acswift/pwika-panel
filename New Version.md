@@ -1,41 +1,59 @@
 [logo]: http://files.svija.love/github/readme-logo.png?1 "Svija: SVG-based websites built in Adobe Illustrator"
 
-*Updated 18 May, 2021 · Toulouse*
+*Updated 29 September · Toulouse*
 
 ![Svija: SVG-based websites built in Adobe Illustrator][logo]
 
-# Version Update
+# A New Version
 
 Instructions for releasing a new version of Svija Tools.
 
 ---
 ### 1. New Master Version
 
-The beta version **does not** need to be signed.
-
 Create a temporary **master version**:
 
-- duplicate the **beta version** folder to a folder called **Svija Tools** (do *not* add it to the repository)
-- remove the word **Beta** from **CSXS/manifest.xml**
+- duplicate the **beta version** folder, replacing the folder called **Svija Tools**
 ```
-vi ~/Documents/tools/Svija\ Tools/CSXS/manifest.xml
+cd ~/Documents/tools
+rm -rf Svija\ Tools
+cp -r Svija\ Tools\ Beta Svija\ Tools
 ```
-- Edit **panel/less.html** and **panel/more.html** and remove Beta from the page title
+- remove " **Beta**" and " **Beta**" from **manifest.xml**, **less.html** and **more.html**:
 ```
-vi -O ~/Documents/tools/Svija\ Tools/panel/less.html ~/Documents/tools/Svija\ Tools/panel/more.html
+vi -O Svija\ Tools/CSXS/manifest.xml Svija\ Tools/panel/less.html Svija\ Tools/panel/more.html
 ```
-- [sign][cs] the new version and move the .zip to the **master** folder
+---
+### 2. Code Signing
 
-[cs]: https://github.com/svijalove/tools/tree/beta/code-signing
+See the [instructions][cs] above.
+
+[cs]: Code%20Signing
 
 ---
-### 2. Test the New Version and copy to DMG repository
+### 3. Test the New Version
 
 Code-signing is a delicate process and Illustrator is very picky about it.
 
-**After pasting the correct icon**, install the new version of Svija Tools and **verify that the panel displays correctly** before proceeding.
+<details><summary>installing an extension</summary>
+<br>
+- from Adobe CC
+- via Anastasiy's Extension Manager ([link](https://install.anastasiy.com))
+- installing the unzipped ZXP file manually
 
-If all goes well, copy Svija Tools to the **dmg-installation** repository.
+**Important:** if the **archive utility** is set to delete .zip files once expanded, make a copy *before* unzipping!
+
+To install the bundle:
+
+1. unzip the .zip file, and copy it 
+2. paste it into the Adobe extensions folder  
+in the Finder, type **cmd-shift-G**, then paste:
+```
+/Library/Application Support/Adobe/CEP/extensions
+```
+**Note:** the custom icon has to be re-pasted onto the folder after unzipping: open [Svija Tools.png][stp] in **Preview**, copy it, and paste it into the bundle's folder information window.
+
+</details>
 
 ---
 ### 3. Git Merge to Master
@@ -67,7 +85,10 @@ On github, create a new release from the **master branch**.
 
 - use the current version number
 - use the month & year for the title
-- use the changelog text for the description
+- use the [commit list][cl] for the description (see also [presets-scripts][ps])
+
+[cl]: https://github.com/svijalove/tools/commits/beta
+[ps]: https://github.com/svijalove/scripts-presets/releases
 
 ---
 ### 6. Check Out the Beta Branch
@@ -88,12 +109,12 @@ git push -u
 
 Places to update the version number:
 ```
-vi -O README.md Svija\ Tools\ Beta/panel/*info*
+vi -O README.md Svija\ Tools\ Beta/panel/*info* Svija\ Tools\ Beta/CSXS/manifest.xml
 ```
-
-Search for previous version number in manifest.xml and update it
-
-And the version should be the TITLE in the MANIFEST for the INSTRUCTIONS panel
+```
+vi adobe-exchange/README.md
+```
+**Note:** this will break signing for the **Svija Tools Beta** folder, but that folder has no utility until it is update for other reasons.
 
 ---
 ### 8. Update tutorial content at tech.svija.com
