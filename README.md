@@ -1,136 +1,92 @@
+![Pwika: SVG-based websites built in Adobe Illustrator](images/github_banner.png)
 
-<!-- vim: set foldmethod=marker fmr=###,--- :-->
+# Pwika Panel
 
-*Updated 26 December 2025*
+The Illustrator panel of [Pwika](https://github.com/acswift/pwika), a way to build websites in Adobe Illustrator. The designer draws a page, clicks **Save**, and the panel exports it as SVG, ready to go online.
 
-![Pwika: SVG-based websites built in Adobe Illustrator][logo]
+![The panel in its three states: no page open, a page open, and all its buttons showing](images/pwika-panel.png)
 
-[logo]: http://files.pwika.com/github/github_banner.png "Svija: SVG-based websites built in Adobe Illustrator"
+## What It Does
 
-### Svija
-Working on Svija requires:
-1. enabling `debug mode` for Adobe Illustrator
-2. clone the repository to your computer
-3. link the repository to the Illustrator extensions folder
-4. enabling the Chrome debugger
+The panel recognizes any document saved inside a Pwika site's `SYNC` folder, and shows the address of the site it belongs to. With any other document, it shrinks to three buttons, to get back to the site's pages.
 
----
-### 1. Enable `debug mode`:
+| button | what it does |
+|---|---|
+| **Save** | exports each artboard as an SVG page, then saves the Illustrator file |
+| **Save All** | the same, for every open page |
+| **Check & Repair** | links embedded images, and gathers placed ones in the page's `Links` folder |
+| **Open**, **Reopen** | opens one of the site's pages, or the last one used |
+| **Open Folder** | shows the page's folder — with **option**, the folder of exported SVGs |
+| **Launch Site** | opens the site in the browser |
+| **Pwika Cloud** | opens the site's admin — with **option**, clears the site's cache |
+| **Create Group** | puts the selection in a group, even a single object |
+| **Change Case** | changes the case of the selected text |
 
-Determine which version of CEP is being used:
-```
-ls /Users/Main/Library/Preferences/com.adobe.CSXS*
-```
-This will return:
-```
-/Users/Main/Library/Preferences/com.adobe.CSXS.12.plist
-```
-To enable/disable `debug mode` for this CEP version:
-```
+The panel is in English and French, and follows Illustrator's light and dark themes. Clicking the logo changes its color.
+
+## How It Works
+
+An Illustrator panel is two programs that can't see each other's variables:
+
+- **the interface** (`js/`) is a web page, run by the copy of Chromium built into Illustrator
+- **the scripts** (`jsx/`) run inside Illustrator, in ExtendScript, a JavaScript from 1999 with no `let`, no `JSON` and no template strings
+
+They only exchange text. Twice a second, the interface asks Illustrator which document is in front; the answer comes back as JSON, and the panel updates its title and buttons.
+
+Pages are named after their file and artboard: the artboard `mb` of `contact.ai` becomes `contact_mb.svg`, the page's mobile version.
+
+## Installing
+
+The panel needs Illustrator 2023 or later. It was last tested in Illustrator 2027, on a Mac.
+
+It isn't signed, so Illustrator only loads it in debug mode. `12` is the version of CEP, Adobe's system for panels, in recent versions of Illustrator:
+
+```bash
 defaults write com.adobe.CSXS.12 PlayerDebugMode 1
 ```
-To see whether `debug mode` is activated:
+
+Then clone the repo, and link the panel to Adobe's extensions folder:
+
+```bash
+git clone https://github.com/acswift/pwika-panel.git
+cd pwika-panel
+sudo ln -s "$PWD/illustrator-panel" "/Library/Application Support/Adobe/CEP/extensions/illustrator-panel"
 ```
-defaults read /Users/Main/Library/Preferences/com.adobe.CSXS.*.plist
+
+Restart Illustrator: the panel is in the menu **Window › Extensions › Pwika**.
+
+## Debugging
+
+While the panel is open, its console is at [localhost:8080](http://localhost:8080) in Chrome or Chromium. The port is set in `illustrator-panel/.debug`.
+
+Two traps to know about:
+
+- after a syntax error in a `.jsx` file, Illustrator may keep running the last version that worked, without saying so
+- while one of the panel's dialogs is open, such as the info screen, the whole panel is frozen, console included
+
+## What's Inside
+
+```text
+illustrator-panel/        the panel itself
+├── CSXS/                 its manifest, and Adobe's library for talking to Illustrator
+├── shell.html            the interface
+├── css/
+├── js/                   one file per button, plus the code that watches documents
+├── jsx/                  the scripts that run inside Illustrator
+└── locale/               English and French
+documents/                notes on panel icons and CEP versions
+fonts/                    Source Sans Pro, used by the interface
+layout/                   Illustrator files for the interface and icons
 ```
 
->[Adobe Page](https://github.com/Adobe-CEP/Getting-Started-guides/tree/master/Client-side%20Debugging#set-the-debug-mode).
+## Questions and Bugs
 
-
----
-### 2. Clone this Repository
-
-You can download this repository by clicking on `Code` › `Download ZIP` from the main page, or you can clone it:
-```
-git clone htts://git@github.com/pwikapanel/illustrator-panel.git
-```
----
-### 3. Link the Repository to the Extensions Folder
-
-On macOS, Illustrator extensions are stored in:
-```
-/Library/Application Support/Adobe/CEP/extensions/
-```
-To use the `Svija` panel inside the repository, create a symlink:
-
-
-From within the repository, at the top level, paste:
-```
-repo=
-```
-Then drag the repository Finder window onto the Terminal window.
-
-It should look like this:
-```
-repo=/Users/XXX/Repositories/illustrator-panel
-```
-Create the symlink by pasting:
-```
-sudo ln -s "$repo/illustrator-panel" "/Library/Application Support/Adobe/CEP/extensions/pwika beta"
-```
-Restart Illustrator; Svija should be available under menu `Window` › `Extensions`
-
----
-### 4. Enabling the Chrome debugger
-
-*Drawn from [Andy Hall's tutorial](https://fenomas.com/2014/08/cep-5-html-debug-en/)*
-
-This should work in any Chrome-based browser (we are using [unGoogled Chromium](https://github.com/ungoogled-software/ungoogled-chromium)).
-
-Create or edit `illustrator-panel/.debug`, containing:
-```
-<?xml version="1.0" encoding="UTF-8"?> 
-<ExtensionList>
-    <Extension Id="com.pwika.Pwika.panel">
-        <HostList>
-            <Host Name="ILST" Port="8080"/> 
-        </HostList>
-    </Extension>
-</ExtensionList>
-```
-The extension ID line should match the line in `CSXS/manifest.xml`.
-
-After restarting Illustrator, it should be possible to visit [http://localhost:8080/](http://localhost:8080/) in the browser and see:
-
-> Inspectable WebContents  
-> [shell.html]()
-
-Clicking on [shell.html]() will display the Svija panel in the browser
-
-The main tool we'll be using is the console.
-
----
-### 5. Things to Know
-
-These are some gotchas that can make your life complicated:
-
-- if there is a syntax error (missing `}` for example) in a JSX file, Illustrator will revert to the previous known good version rather than throw the error
-- in JSX, `window` is undefined, so you can't access a variable with window[varname]. Instead use `this`.
-
----
-
-### Installation
-
-Apart from Adobe Exchange, there are two ways to install a CEP panel:
-
-1. copy the CEP panel folder directly to the appropriate location on disk
-2. use an extension manager to install the ZXP file
-
-**1. Copy to Folder**  
-- PC: `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\`
-- macOS: `/Library/Application Support/Adobe/CEP/extensions/`
-
-**2. Extension Manager**
-
-There are three extension manager apps available:
-1. [ZXP/UXP Installer](https://aescripts.com/learn/post/zxp-installer)
-2. [Anastasiy's](https://install.anastasiy.com/)
-3. [Elements ZXP Installer](https://zxpinstaller.com/)
-
-All of them are available for both Windows and macOS.
-
----
+Found a bug? Please [open an issue](https://github.com/acswift/pwika-panel/issues).
 
 ## License
 
-[GNU AGPL v3](LICENSE), except the illustration, the fonts and the Adobe file listed in [CREDITS.md](CREDITS.md).
+[MIT](LICENSE), except the illustration, the fonts and the Adobe file listed in [CREDITS.md](CREDITS.md).
+
+## Author
+
+Made by [Andrew Swift](https://github.com/acswift), a full-stack developer in Toulouse — [LinkedIn](https://www.linkedin.com/in/andrew-swift-89415014b/)
