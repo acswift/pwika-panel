@@ -66,7 +66,7 @@ repo=/Users/XXX/Repositories/illustrator-panel
 ```
 Create the symlink by pasting:
 ```
-sudo ln -s "$repo/Pwika" "/Library/Application Support/Adobe/CEP/extensions/pwika beta"
+sudo ln -s "$repo/illustrator-panel" "/Library/Application Support/Adobe/CEP/extensions/pwika beta"
 ```
 Restart Illustrator; Svija should be available under menu `Window` › `Extensions`
 
@@ -77,7 +77,7 @@ Restart Illustrator; Svija should be available under menu `Window` › `Extensio
 
 This should work in any Chrome-based browser (we are using [unGoogled Chromium](https://github.com/ungoogled-software/ungoogled-chromium)).
 
-Create or edit `Pwika/.debug`, containing:
+Create or edit `illustrator-panel/.debug`, containing:
 ```
 <?xml version="1.0" encoding="UTF-8"?> 
 <ExtensionList>
@@ -130,3 +130,7 @@ There are three extension manager apps available:
 All of them are available for both Windows and macOS.
 
 ---
+
+## License
+
+[GNU AGPL v3](LICENSE), except the illustration, the fonts and the Adobe file listed in [CREDITS.md](CREDITS.md).
