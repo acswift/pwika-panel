@@ -40,6 +40,8 @@ var projectManagerInterval = setInterval(function(){
     resArray.push( '"siteURL":"' +SITEURL +'"')
     resArray.push('"lastPath":"' +LASTPATH+'"')  */
 
+let lastBadAnswer = '' // to log each error once, not twice a second
+
 function projectManagerCallback(arg){
 
 //elapse(46, `\n ISPAGE = ${ISPAGE}\n SITEURL = ${SITEURL}\nSYNCPATH = ${SYNCPATH}\nLASTPATH = ${LASTPATH}`)
@@ -71,9 +73,10 @@ if (typeof SITEURL != 'undefined')
   try{
     var results = JSON.parse(arg)
   } catch(e){
-    elapse(74, `              projectManagerCallback received unparsable JSON:\n${arg}`) 
-    elapse(75, `⚠️ projectManagerCallback received "${arg}"\n             stopping projectManager`)
-    clearInterval(projectManagerInterval)
+    // keep asking: the next answer may be fine
+    ISPAGE = false
+    if (arg != lastBadAnswer) elapse(75, `⚠️ projectManagerCallback received "${arg}"`)
+    lastBadAnswer = arg
     return true
   }
   ///

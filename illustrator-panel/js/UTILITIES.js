@@ -38,7 +38,8 @@ function VARTOCEP(varName, val){
 
   //—————————————————————————————————————— number
 
-  else if (!isNaN(val)){
+  // isNaN('') is false, but an empty string has to be sent as a string
+  else if (val !== '' && !isNaN(val)){
     cepVal = val.toString()
   }
 
