@@ -67,10 +67,11 @@ Illustrator's scripts are copied to `localStorage` the first time, to start fast
 
 For a release, change two lines in `shell.html`: the version number, so that everyone gets the new scripts, and `DEV = false`, which hides the square. The version is also in `CSXS/manifest.xml`.
 
-Two traps to know about:
+Three traps to know about:
 
 - after a syntax error in a `.jsx` file, Illustrator may keep running the last version that worked, without saying so
 - while one of the panel's dialogs is open, such as the info screen, the whole panel is frozen, console included
+- after changing a text in `locale/`, quit Illustrator completely (**cmd-Q**) and open it again: reloading the panel isn't enough
 
 ## Linting
 
