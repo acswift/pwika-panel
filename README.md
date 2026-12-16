@@ -1,8 +1,10 @@
 ![Pwika: SVG-based websites built in Adobe Illustrator](images/github_banner.png)
 
-# Pwika Panel
+# The Pwika Illustrator Panel
 
-The Illustrator panel of [Pwika](https://github.com/acswift/pwika), a way to build websites in Adobe Illustrator. The designer draws a page, clicks **Save**, and the panel exports it as SVG, ready to go online.
+The Illustrator panel is the heart of [Pwika](https://github.com/acswift/pwika). It allows you to build incredible websites in Adobe Illustrator, published to the web almost instantly.
+
+You simply draw a page, click **Save**, and the panel exports an SVG — uploaded immediately to your site.
 
 ![The panel in its three states: no page open, a page open, and all its buttons showing](images/pwika-panel.png)
 
