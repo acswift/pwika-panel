@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
@@ -62,12 +62,9 @@ function infoDialog(extensionPath){
 //  var dialogSize = this.size
 //  var xy = [ (dialogSize[0]-imageSize[0])/2, (dialogSize[1]-imageSize[1])/2 ]
 
-    xy = [0, 0]
+    var xy = [0, 0]
 
     this.graphics.drawImage(this.image,xy[0],xy[1],imageSize[0],imageSize[1])
-
-    // save memory
-    dialogSize = imageSize = xy = null
 
   }
 /// 
@@ -102,7 +99,7 @@ function infoDialog(extensionPath){
 
   if (ISMAC) dialogHeight -= 28 // because no title bar
 
-  panel = new Window ('dialog', 'Pwika Settings', undefined, {resizeable: false, borderless: true, closeButton: false})
+  var panel = new Window ('dialog', 'Pwika Settings', undefined, {resizeable: false, borderless: true, closeButton: false})
 
   panel.preferredSize = [500, dialogHeight]
   panel.margins       = [53, 0, 0, 0]   // left top right bottom // enforced 28px bottom margin when no title bar
@@ -207,7 +204,7 @@ function infoDialog(extensionPath){
   buttons.alignment   = 'left'
   buttons.orientation = 'row'
 
-  applyButton  = buttons.add ("button", undefined, "OK")
+  var applyButton  = buttons.add ("button", undefined, "OK")
   applyButton.preferredSize = [70, 20]
 
 //var testBg5 = buttons.graphics.newBrush(buttons.graphics.BrushType.SOLID_COLOR, [0.5, 0.5, 0], 1)

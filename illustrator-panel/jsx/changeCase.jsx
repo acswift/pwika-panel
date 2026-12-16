@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 //:::::::::::::::::::::::::::::::::::::::: changeCase.js / changeCase.jsx
 
@@ -56,7 +56,7 @@ function changeCase(alt){
 
   var selection = app.activeDocument.selection;
 
-  allChars = selectionText(selection)
+  var allChars = selectionText(selection)
 
   // is first letter upper or lower? ———————————————————————————————————————————
 

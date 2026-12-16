@@ -21,9 +21,7 @@ obj.style.display = 'inline'
   depends on having localStorage URL so not yet */
 
 obj.addEventListener('mouseup', (evn) => {
-  var alt = evn.getModifierState('Alt');
-
-  url = 'https://' + SITEURL + '/'
+  var url = 'https://' + SITEURL + '/'
   CEP.openURLInDefaultBrowser(url)
 })
 

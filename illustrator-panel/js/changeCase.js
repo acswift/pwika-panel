@@ -22,6 +22,7 @@ obj.style.display = 'inline'
 
 obj.addEventListener('mouseup', (evn) => {
   var alt = evn.altKey
+  var str
 
   if (alt) str = 'changeCase(true)'                                            
   else str = 'changeCase(false)'                                               

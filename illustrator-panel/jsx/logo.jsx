@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 

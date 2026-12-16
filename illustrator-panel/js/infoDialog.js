@@ -22,7 +22,6 @@ obj.style.display = 'inline'
 
 obj.addEventListener('mouseup', (evn) => {
 
-  var alt = evn.altKey
   var extensionPath = CEP.getSystemPath(SystemPath.EXTENSION)
   var cmd = 'infoDialog("' + extensionPath + '")'
   elapse(50, `calling ${cmd}`)

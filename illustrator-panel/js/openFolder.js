@@ -3,7 +3,7 @@
 
 /*:::::::::::::::::::::::::::::::::::::::: openFolder.js
 
-    two buttons: closed and open states */
+    two buttons: closed and open states */
 
 /*———————————————————————————————————————— configure "closed" button */
 
@@ -57,7 +57,7 @@ obj.addEventListener('mouseup', (evn) => {
 
 /*———————————————————————————————————————— openFolder()
 
-    for PC, path should be correct string — no extra
+    for PC, path should be correct string — no extra
     slashes except those necessary to define the string */
 
 function openFolder(){

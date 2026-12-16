@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
@@ -65,7 +65,7 @@ function savePages(saveAll){
   ///
   /*—————————————————————————————————————— alert if problems */
 
-  if (ERRORS.length > 0 || WARNINGS.length > 0){
+  if (ERRORS.length > 0 || WARNINGS.length > 0){
     issueListAlert(filesSaved, startMs)
     return ''
   }
@@ -132,7 +132,7 @@ function exportSvgFiles(doc){
 
   //—————————————————————————————————————— delete existing SVGs */
 
-  for (x=0; x<doc.artboards.length; x++){
+  for (var x=0; x<doc.artboards.length; x++){
     var path = CONCATENATEPATH(svgFolder, makeSvgName(doc, x))
 //alert(svgFolder+'\n'+makeSvgName(doc, x)+'\n'+path)
     var svgFile = File(path)
@@ -206,8 +206,8 @@ function replaceViewboxCoords(svgSource, viewBox){
   var x = 0
   var y = 0
 
-  var regx = /x="([0-9\.]*)"/g
-  var regy = /y="([0-9\.]*)"/g
+  var regx = /x="([0-9.]*)"/g
+  var regy = /y="([0-9.]*)"/g
 
   var resx = regx.exec(piece)
   var resy = regy.exec(piece)
@@ -319,7 +319,7 @@ function isAi(doc){
 
 function hasFolders(doc){
   if (SYNCPATH == '')
-    return doc.name + ' is not inside a \"SYNC\" folder'
+    return doc.name + ' is not inside a "SYNC" folder'
 
   if (getFolderPath(doc) == '')
     return '"SYNC/SYSTEM/SVG Files" not found'
@@ -469,11 +469,6 @@ function addViewboxReference(){
   var rWidth  = 100
   var rHeight = 100
 
-  // unlock activeLayer
-
-  var lock = doc.activeLayer.locked
-  var vis  = doc.activeLayer.visible
-
   // isg81 -top, left, width, height
   var rec = doc.pathItems.rectangle( rNegTop, rLeft, rWidth, rHeight )
 
@@ -483,7 +478,6 @@ function addViewboxReference(){
   rec.opacity = 0
   rec.name = recName
   
-//var returnDict = {'locked':lock, 'visible':vis, 'name':recName}
   return
 }
 ///

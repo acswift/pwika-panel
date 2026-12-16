@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /*:::::::::::::::::::::::::::::::::::::::: open.js / open.jsx
 
@@ -35,8 +35,8 @@ function openFile(){
 
   try{
 
-    myFolder = File(localFolder)
-    fileRef = myFolder.openDlg(promptTitle, '', true)
+    var myFolder = File(localFolder)
+    var fileRef = myFolder.openDlg(promptTitle, '', true)
     if (fileRef == null) return true
 
     if (fileRef.length == 1){
@@ -44,7 +44,7 @@ function openFile(){
       app.open(actualFile)
     }
     else{
-      for (x=0; x<fileRef.length; x++){
+      for (var x=0; x<fileRef.length; x++){
       var actualFile = File(fileRef[x])
       app.open(actualFile)
       }

@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
@@ -19,23 +19,7 @@
 /*———————————————————————————————————————— initialization */
 
 var ISPAGE = false // is current file part of a Pwika project?
-///
-/*———————————————————————————————————————— recover from localStorage */
-
-// path to most recent SYNC folder, if any
-if (typeof localStorage.ISPAGE != 'undefined')
-     var SYNCHPATH = localStorage.ISPAGE
-else var SYNCHPATH = false
-
-// URL of most recent Pwika site
-if (typeof localStorage.SITEURL != 'undefined')
-     var SITEURL = localStorage.SITEURL
-else var SITEURL = false
-
-// path to most recent pwika site page (for reopen button)
-if (typeof localStorage.LASTPATH != 'undefined')
-     var LASTPATH = localStorage.LASTPATH
-else var LASTPATH = false
+var ISMACALERTED = false // has the user been told that ISMAC is missing?
 ///
 
 /*:::::::::::::::::::::::::::::::::::::::: main function */
@@ -93,6 +77,8 @@ function getSyncPath(){
 
 function getSiteURL(){
 
+  var destPath
+
   if (ISMAC) destPath = getSyncPath() + '/SYSTEM/Synchronization/URL.txt'
   else       destPath = getSyncPath() + '\\SYSTEM\\Synchronization\\URL.txt'
 
@@ -122,12 +108,14 @@ function getSiteURL(){
 function getLastPath(){
 
   if (typeof ISMAC == 'undefined'){
-    if (notYetNotified) {
-      alert("⚠️ ISMAC not set\nprojectManager.jsx#109")
-      notYetNotified = false
+    if (!ISMACALERTED) {
+      alert("⚠️ ISMAC not set\nprojectManager.jsx")
+      ISMACALERTED = true
     }
     return ''
   }
+
+  var res
 
   if (ISMAC)
     res = app.activeDocument.path.fsName + '/'
@@ -139,7 +127,7 @@ function getLastPath(){
 ///
 /*———————————————————————————————————————— escapeSlashes(arg){
 
-    adds extra \\ so JSON parser will understand */
+    adds extra \\ so JSON parser will understand */
 
 function escapeSlashes(arg){
   return arg.replace(/\\/g, '\\\\')

@@ -24,8 +24,6 @@
   
   obj.addEventListener('mouseup', (evn) => {
   
-    let alt = evn.altKey
-
     if (LASTPATH == ''){
       let cmd = 'app.executeMenuCommand("open")'
       CEP.evalScript(cmd)
