@@ -15,3 +15,9 @@ By Adobe, under the [SIL Open Font License 1.1](<fonts/Source Sans Pro/OFL.txt>)
 
 - `fonts/Source Sans Pro/`
 - `illustrator-panel/fonts/`
+
+## CSInterface.js
+
+By Adobe, all rights reserved, from [CEP Resources](https://github.com/Adobe-CEP/CEP-Resources). Illustrator panels need it to talk to Illustrator.
+
+- `illustrator-panel/CSXS/CSInterface.js`

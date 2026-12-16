@@ -133,4 +133,4 @@ All of them are available for both Windows and macOS.
 
 ## License
 
-[GNU AGPL v3](LICENSE), except the illustration and the fonts listed in [CREDITS.md](CREDITS.md).
+[GNU AGPL v3](LICENSE), except the illustration, the fonts and the Adobe file listed in [CREDITS.md](CREDITS.md).
