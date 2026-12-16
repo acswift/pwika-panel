@@ -45,6 +45,13 @@ var cmd = `(function(){
 
 /*———————————————————————————————————————— get from LS if possible */
 
+// after an update of the panel, the scripts and colors in LS are the old ones
+if (localStorage.jsxVersion !== VERSION){
+  localStorage.removeItem('jsxList')
+  localStorage.removeItem('cssVarJson')
+  localStorage.jsxVersion = VERSION
+}
+
 if (typeof localStorage.jsxList != 'undefined'){
 
   var jsxList = localStorage.jsxList.split('|')

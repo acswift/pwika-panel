@@ -20,7 +20,7 @@ var AIVERSION      = HOSTENV.appVersion // illustrator version */
 ///
 /*———————————————————————————————————————— set here */
 
-const PANELVERSION   = '1.0.7'   // string shown in info panel
+const PANELVERSION   = VERSION   // string shown in info panel · set in shell.html
 const INTMS          =  500      // interval for the updating panel
 const STANDBYMS      = 1500      // how long is standby message shown
 

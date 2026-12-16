@@ -13,10 +13,12 @@
     body{ background-color:hsl(0  0%  33%); }
 
     div#reloader{
-      position:absolute; background-color:#FFF7;
+      position:absolute;
         top:0px; right:1px; /* top is 1px down by default */
       width:8px;height:8px;
     }
+
+    div#reloader.dev{ background-color:#FFF7; }
   
   </style></>
 
@@ -37,7 +39,8 @@
 
 //———————————————————————————————————————— CEP required
 
-var VERSION        = '1.0.7'
+var VERSION        = '1.0.7' // also in CSXS/manifest.xml · changing it refreshes the scripts in localStorage
+var DEV            = true    // shows the reset square · false for a release
 var CEP            = new CSInterface()
 CEP.setContextMenu('<Menu></Menu>', function(){})
 
@@ -108,6 +111,8 @@ elapseGroup(88, `starting Pwika`)
 
   <div id="reloader" onclick='location.reload()'></div>
   <script>
+    if (DEV) document.getElementById('reloader').className = 'dev'
+
     document.getElementById('reloader').onclick = function(event) {
       if (event.altKey) {
         location.reload()
