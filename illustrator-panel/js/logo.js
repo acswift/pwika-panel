@@ -1,30 +1,27 @@
-
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
-//:::::::::::::::::::::::::::::::::::::::: logo.jsx .js
+// :::::::::::::::::::::::::::::::::::::::: logo.jsx .js
 
-/*———————————————————————————————————————— manage accent color */
+/* ———————————————————————————————————————— manage accent color */
 
 elapse(6, `on load, localStorage.accentBright=${localStorage.accentBright}, localStorage.accentDim=${localStorage.accentDim}`)
 
-if (typeof localStorage.accentBright == 'undefined'){
+if (typeof localStorage.accentBright == 'undefined') {
   localStorage.accentBright = STYLE.getPropertyValue('--accentBright')
-  localStorage.accentDim    = STYLE.getPropertyValue('--accentDim')
+  localStorage.accentDim = STYLE.getPropertyValue('--accentDim')
   elapse(11, `wrote to LS: accentDim=${STYLE.getPropertyValue('--accentDim')}`)
-}
-
-else{
+} else {
   document.documentElement.style.setProperty('--accentBright', localStorage.accentBright)
-  document.documentElement.style.setProperty('--accentDim',    localStorage.accentDim)
-  STYLE = getComputedStyle(document.body)                  
+  document.documentElement.style.setProperty('--accentDim', localStorage.accentDim)
+  STYLE = getComputedStyle(document.body)
 }
 ///
 
-//:::::::::::::::::::::::::::::::::::::::: logo & bar size
+// :::::::::::::::::::::::::::::::::::::::: logo & bar size
 
-/*———————————————————————————————————————— sumpn */
+/* ———————————————————————————————————————— sumpn */
 
-var objID    = 'logoContainer'
+var objID = 'logoContainer'
 var objWidth = TRANSLATE.pwikaLogoWidth
 
 var obj = document.getElementById(objID)
@@ -35,33 +32,29 @@ obj.style.width = objWidth + 'px'
 
 ///
 
-//:::::::::::::::::::::::::::::::::::::::: setInterval online status
+// :::::::::::::::::::::::::::::::::::::::: setInterval online status
 
-/*———————————————————————————————————————— online status color
+/* ———————————————————————————————————————— online status color
 
     colored if online, red bar if offline */
 
 onlineStatus()
 var pwikaLogoInterval = setInterval(onlineStatus, INTMS)
 
-function onlineStatus(){
-
-  if (navigator.onLine === true){
+function onlineStatus () {
+  if (navigator.onLine === true) {
     logoArt.style.fill = 'var(--accentBright)'
     wifiOff.style.fill = 'none'
-  }
-  
-  else{
+  } else {
     logoArt.style.fill = 'none'
     wifiOff.style.fill = '#f00f'
   }
-
 }
 ///
 
-//:::::::::::::::::::::::::::::::::::::::: user changes color
+// :::::::::::::::::::::::::::::::::::::::: user changes color
 
-/*———————————————————————————————————————— CEP.evalScript('pwikaLogo()')
+/* ———————————————————————————————————————— CEP.evalScript('pwikaLogo()')
 
     user clicks logo to change color */
 
@@ -71,13 +64,12 @@ pwikaLogo.addEventListener('mouseup', (evn) => {
     CEP.evalScript('pwikaLogo()', pwikaLogoCallback)
 })
 ///
-/*———————————————————————————————————————— pwikaLogoCallback(arg)
+/* ———————————————————————————————————————— pwikaLogoCallback(arg)
 
     */
 
-function pwikaLogoCallback(arg){
-
-  elapse(73, 'pwikaLogoCallback returned '+arg)
+function pwikaLogoCallback (arg) {
+  elapse(73, 'pwikaLogoCallback returned ' + arg)
   var parts = arg.split(':')
 
   var r = parts[0]
@@ -85,46 +77,45 @@ function pwikaLogoCallback(arg){
   var b = parts[2]
 
   var hsl = rgbToHsl(r, g, b)
-  var   h = Math.round(hsl[0])
-  var   s = Math.round(hsl[1])
-  var   l = Math.round(hsl[2])
+  var h = Math.round(hsl[0])
+  var s = Math.round(hsl[1])
+  var l = Math.round(hsl[2])
 
   var hslString = `hsl(${h}, ${s}% , ${l}%)`
 
   document.documentElement.style.setProperty('--accentBright', hslString)
-  STYLE = getComputedStyle(document.body)                  
+  STYLE = getComputedStyle(document.body)
 
-  localStorage.accentBright = hslString 
+  localStorage.accentBright = hslString
   SETDIMACCENT()
 }
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: utilities */
+/* :::::::::::::::::::::::::::::::::::::::: utilities */
 
-/*———————————————————————————————————————— rgbToHsl(r, g, b)
+/* ———————————————————————————————————————— rgbToHsl(r, g, b)
 
     https://www.30secondsofcode.org/js/s/rgb-to-hsl/  */
 
-function rgbToHsl(r, g, b){
-  r /= 255;
-  g /= 255;
-  b /= 255;
-  const l = Math.max(r, g, b);
-  const s = l - Math.min(r, g, b);
+function rgbToHsl (r, g, b) {
+  r /= 255
+  g /= 255
+  b /= 255
+  const l = Math.max(r, g, b)
+  const s = l - Math.min(r, g, b)
   const h = s
     ? l === r
       ? (g - b) / s
       : l === g
-      ? 2 + (b - r) / s
-      : 4 + (r - g) / s
-    : 0;
+        ? 2 + (b - r) / s
+        : 4 + (r - g) / s
+    : 0
   return [
     60 * h < 0 ? 60 * h + 360 : 60 * h,
     100 * (s ? (l <= 0.5 ? s / (2 * l - s) : s / (2 - (2 * l - s))) : 0),
-    (100 * (2 * l - s)) / 2,
-  ];
+    (100 * (2 * l - s)) / 2
+  ]
 }
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
+/* :::::::::::::::::::::::::::::::::::::::: fin */

@@ -1,14 +1,13 @@
-
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
-//:::::::::::::::::::::::::::::::::::::::: infoDialog.css .js .jsx
+// :::::::::::::::::::::::::::::::::::::::: infoDialog.css .js .jsx
 
-/*———————————————————————————————————————— parameters */
+/* ———————————————————————————————————————— parameters */
 
-var objId    = 'linkInfo'
+var objId = 'linkInfo'
 var objLabel = TRANSLATE.infoLink
 ///
-/*———————————————————————————————————————— configure button */
+/* ———————————————————————————————————————— configure button */
 
 var obj = document.getElementById(objId)
 if (obj === null) LERT(objId + ' is null')
@@ -16,12 +15,11 @@ if (obj === null) LERT(objId + ' is null')
 obj.text = objLabel
 obj.style.display = 'inline'
 ///
-/*———————————————————————————————————————— listener function
+/* ———————————————————————————————————————— listener function
 
   opens folder based on localStorage lastPath */
 
 obj.addEventListener('mouseup', (evn) => {
-
   var extensionPath = CEP.getSystemPath(SystemPath.EXTENSION)
   var cmd = 'infoDialog("' + extensionPath + '")'
   elapse(50, `calling ${cmd}`)
@@ -29,13 +27,13 @@ obj.addEventListener('mouseup', (evn) => {
 })
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: functions */
+/* :::::::::::::::::::::::::::::::::::::::: functions */
 
-/*———————————————————————————————————————— infoDialogCallback(source)
+/* ———————————————————————————————————————— infoDialogCallback(source)
 
     */
 
-function infoDialogCallback(source){
+function infoDialogCallback (source) {
   if (source == 'true')
     elapse(41, `infoDialogCallback:user clicked "OK"`)
   else
@@ -44,5 +42,4 @@ function infoDialogCallback(source){
 }
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
+/* :::::::::::::::::::::::::::::::::::::::: fin */

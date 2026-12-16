@@ -1,6 +1,6 @@
-//@target illustrator
+// @target illustrator
 
-//:::::::::::::::::::::::::::::::::::::::: changeCase.js / changeCase.jsx
+// :::::::::::::::::::::::::::::::::::::::: changeCase.js / changeCase.jsx
 
 /* remove groups —————————————————————————————————————————————————————————————
 
@@ -11,9 +11,9 @@
       var selection = app.activeDocument.selection;
       alert('Group Removed')
     }
-  
+
     // selected item is not text ———————————————————————————————————————————————
-  
+
     if (!selectedChars && !(selection[0] instanceof TextFrame)){
       alert('Please select text')
       return true
@@ -21,7 +21,7 @@
 
     I don't need to return an error, because there is no alert anyway */
 
-/*———————————————————————————————————————— notes
+/* ———————————————————————————————————————— notes
 
      needs to work with
 
@@ -39,22 +39,20 @@
      • some characters selected with cursor
      • objects with text selected */
 
+// :::::::::::::::::::::::::::::::::::::::: program SHOULD WORK FOR MULTIPLE SELECTION
 
-//:::::::::::::::::::::::::::::::::::::::: program SHOULD WORK FOR MULTIPLE SELECTION
-
-function changeCase(alt){
-
+function changeCase (alt) {
   // guards  ———————————————————————————————————————————————
 
   // no open documents
-  if (app.documents.length < 1)  return
+  if (app.documents.length < 1) return
 
   // no selection
   if (app.activeDocument.selection.length < 1) return // triggered by 1-element group where only sub-element is selected
 
   // extract text from selection  ————————————————————————————————————————
 
-  var selection = app.activeDocument.selection;
+  var selection = app.activeDocument.selection
 
   var allChars = selectionText(selection)
 
@@ -62,13 +60,12 @@ function changeCase(alt){
 
   var isLower
 
-  for (var x=0; x<allChars.length; x++){
-    var thisChar = allChars.substr(x,1)
-    if (thisChar >= 'a' && thisChar <= 'z'){
+  for (var x = 0; x < allChars.length; x++) {
+    var thisChar = allChars.substr(x, 1)
+    if (thisChar >= 'a' && thisChar <= 'z') {
       isLower = true
       break
-    }
-    else if  (thisChar >= 'A' && thisChar <= 'Z'){
+    } else if (thisChar >= 'A' && thisChar <= 'Z') {
       isLower = false
       break
     }
@@ -85,72 +82,62 @@ function changeCase(alt){
   else
     app.executeMenuCommand('LowerCase Change Case Item')
 
-
   return
 }
 
-//:::::::::::::::::::::::::::::::::::::::: functions
+// :::::::::::::::::::::::::::::::::::::::: functions
 
-/*———————————————————————————————————————— selectionText(selection)
+/* ———————————————————————————————————————— selectionText(selection)
 
     app.activeDocument.selection is always an Array, even if one
     item is selected. If only a character range is selected (i.e. a
     TextRange), Illustrator actually returns a TextRange object, not
     an array. That distinction is key.
 
-    Thanks ChatGPT !*/
+    Thanks ChatGPT ! */
 
-function selectionText(selection) {
+function selectionText (selection) {
   var res = ''
 
   // selected characters
   if (selection.typename === 'TextRange') {
     return selection.contents
-  }
-
-  // multiple selected objects
-  else if (selection instanceof Array) {
+  } else if (selection instanceof Array) {
+    // multiple selected objects
     for (var i = 0; i < selection.length; i++) {
-      res += selectionText(selection[i])  // Recursive call
+      res += selectionText(selection[i]) // Recursive call
     }
-  }
-
-  // single object
-  else if (selection.typename === 'TextFrame') {
+  } else if (selection.typename === 'TextFrame') {
+    // single object
     res += selection.contents
-  }
-
-  // group
-  else if (selection.typename === 'GroupItem') {
+  } else if (selection.typename === 'GroupItem') {
+    // group
     for (var i = 0; i < selection.pageItems.length; i++) {
-      res += selectionText(selection.pageItems[i])  // Dive into group
+      res += selectionText(selection.pageItems[i]) // Dive into group
     }
   }
 
   return res
 }
 
-/*———————————————————————————————————————— isGroup(sel){
+/* ———————————————————————————————————————— isGroup(sel){
 
     returns true if selection is a group, false otherwise
     no protection against empty selection */
 
-function isGroup(selection){
-  if (selection[0].typename === "GroupItem") return true
+function isGroup (selection) {
+  if (selection[0].typename === 'GroupItem') return true
   return false
 }
 
-/*———————————————————————————————————————— groupLength(sel)
+/* ———————————————————————————————————————— groupLength(sel)
 
     returns number of items in a group
     no protection against empty selection */
 
-function groupLength(sel){
+function groupLength (sel) {
   if (!isGroup(sel)) return 0
-  return  sel[0].pageItems.length
+  return sel[0].pageItems.length
 }
 
-
-//:::::::::::::::::::::::::::::::::::::::: fin
-
-
+// :::::::::::::::::::::::::::::::::::::::: fin

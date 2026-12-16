@@ -1,10 +1,10 @@
-//@target illustrator
+// @target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
-/*:::::::::::::::::::::::::::::::::::::::: projectManager.jsx / projectManager.js */
+/* :::::::::::::::::::::::::::::::::::::::: projectManager.jsx / projectManager.js */
 
-/*———————————————————————————————————————— notes
+/* ———————————————————————————————————————— notes
 
     returns:
 
@@ -12,77 +12,75 @@
     syncPath   path to sync folder or ''
      siteURL   site url or ''
     lastPath   file path of most recent open page or ''
-    
+
     also sets global variables used in CEP
     with the same names, but ALL CAPS */
 ///
-/*———————————————————————————————————————— initialization */
+/* ———————————————————————————————————————— initialization */
 
 var ISPAGE = false // is current file part of a Pwika project?
 var ISMACALERTED = false // has the user been told that ISMAC is missing?
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: main function */
+/* :::::::::::::::::::::::::::::::::::::::: main function */
 
-/*———————————————————————————————————————— projectManager() */
+/* ———————————————————————————————————————— projectManager() */
 
-function projectManager(){
-
+function projectManager () {
   if (app.documents.length == 0) return 'app.documents.length=0'
 
   ISPAGE = ISWEBPAGE()
 
-  if (ISPAGE){
+  if (ISPAGE) {
     SYNCPATH = getSyncPath()
-    SITEURL  =  getSiteURL()
+    SITEURL = getSiteURL()
     LASTPATH = getLastPath()
   }
 
   var resArray = []
 
   // `${variable}` is not supported by CEP
-  resArray.push( '"isPwika":"' +               ISPAGE   + '"')
+  resArray.push('"isPwika":"' + ISPAGE + '"')
   resArray.push('"syncPath":"' + escapeSlashes(SYNCPATH) + '"')
-  resArray.push( '"siteURL":"' +               SITEURL   + '"')
+  resArray.push('"siteURL":"' + SITEURL + '"')
   resArray.push('"lastPath":"' + escapeSlashes(LASTPATH) + '"')
 
-  return '{' + resArray.join(',') +'}'
+  return '{' + resArray.join(',') + '}'
 }
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: functions */
+/* :::::::::::::::::::::::::::::::::::::::: functions */
 
-/*———————————————————————————————————————— getSyncPath()
+/* ———————————————————————————————————————— getSyncPath()
 
     returns real path of current SYNC folder
     if possible or '' */
 
-function getSyncPath(){
+function getSyncPath () {
   var res = app.activeDocument.path.fsName
 
   if (!STRCONTAINSSYNC(res)) return ''
 
   var i = res.indexOf('SYNC')
-  res = res.substr(0, i+4)
+  res = res.substr(0, i + 4)
 
   return res
 }
 ///
-/*———————————————————————————————————————— getSiteURL()
+/* ———————————————————————————————————————— getSiteURL()
 
     using the frontmost document's location, returns
     the URL of the website, stored in
 
     sync/SYSTEM/Synchronization/URL.txt */
 
-function getSiteURL(){
-
+function getSiteURL () {
   var destPath
 
   if (ISMAC) destPath = getSyncPath() + '/SYSTEM/Synchronization/URL.txt'
-  else       destPath = getSyncPath() + '\\SYSTEM\\Synchronization\\URL.txt'
+  else destPath = getSyncPath() + '\\SYSTEM\\Synchronization\\URL.txt'
 
-// https://community.adobe.com/t5/indesign-discussions/file-read-returns-nothing-for-txt-file/td-p/9335635
+  // https://community.adobe.com/t5/indesign-discussions/file-read-returns-nothing-for-txt-file/td-p/9335635
 
   var fileObj = new File(destPath)
   fileObj.encoding = 'UTF8' // set to 'UTF8' or 'UTF-8'
@@ -95,21 +93,20 @@ function getSiteURL(){
   fileObj.close()
 
   // get rid of invisible line feed at end
-  if (res.charCodeAt(res.length-1) == 10)
-    res = res.slice(0,-1)
+  if (res.charCodeAt(res.length - 1) == 10)
+    res = res.slice(0, -1)
 
   return res
 }
 ///
-/*———————————————————————————————————————— getLastPath()
+/* ———————————————————————————————————————— getLastPath()
 
     returns real path of current document */
 
-function getLastPath(){
-
-  if (typeof ISMAC == 'undefined'){
+function getLastPath () {
+  if (typeof ISMAC == 'undefined') {
     if (!ISMACALERTED) {
-      alert("⚠️ ISMAC not set\nprojectManager.jsx")
+      alert('⚠️ ISMAC not set\nprojectManager.jsx')
       ISMACALERTED = true
     }
     return ''
@@ -125,14 +122,13 @@ function getLastPath(){
   return res + app.activeDocument.name
 }
 ///
-/*———————————————————————————————————————— escapeSlashes(arg){
+/* ———————————————————————————————————————— escapeSlashes(arg){
 
     adds extra \\ so JSON parser will understand */
 
-function escapeSlashes(arg){
+function escapeSlashes (arg) {
   return arg.replace(/\\/g, '\\\\')
 }
 ///
 
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
+/* :::::::::::::::::::::::::::::::::::::::: fin */

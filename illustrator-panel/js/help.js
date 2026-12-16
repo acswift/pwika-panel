@@ -1,13 +1,12 @@
+/* :::::::::::::::::::::::::::::::::::::::: help.js */
 
-/*:::::::::::::::::::::::::::::::::::::::: help.js */
+/* ———————————————————————————————————————— parameters */
 
-/*———————————————————————————————————————— parameters */
-
-var helpURL  = 'tech.pwika.com/frompanel'
-var objId    = 'linkHelp'
+var helpURL = 'tech.pwika.com/frompanel'
+var objId = 'linkHelp'
 var objLabel = TRANSLATE.help
 
-/*———————————————————————————————————————— configure button */
+/* ———————————————————————————————————————— configure button */
 
 var obj = document.getElementById(objId)
 if (obj === null) LERT(objId + ' is null')
@@ -15,14 +14,14 @@ if (obj === null) LERT(objId + ' is null')
 obj.text = objLabel
 obj.style.display = 'inline'
 
-/*———————————————————————————————————————— mouseup function
+/* ———————————————————————————————————————— mouseup function
 
     will be utilised for Verify, forms etc. */
 
 obj.addEventListener('mouseup', (evn) => {
-  var alt = evn.getModifierState('Alt');
+  var alt = evn.getModifierState('Alt')
 
-  if (!alt){
+  if (!alt) {
     var url = 'https://' + helpURL
     CEP.openURLInDefaultBrowser(url)
     return true
@@ -30,5 +29,4 @@ obj.addEventListener('mouseup', (evn) => {
 //  clearCache()
 })
 
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
+/* :::::::::::::::::::::::::::::::::::::::: fin */

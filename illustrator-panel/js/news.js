@@ -1,7 +1,6 @@
+// :::::::::::::::::::::::::::::::::::::::: news.js
 
-//:::::::::::::::::::::::::::::::::::::::: news.js
-
-/*———————————————————————————————————————— GETREMOTEFILE(passthrough, source, path, callback)
+/* ———————————————————————————————————————— GETREMOTEFILE(passthrough, source, path, callback)
 
     https://github.com/Adobe-CEP/Getting-Started-guides/blob/master/Network%20requests%20and%20responses%20with%20Fetch/readme.md
 
@@ -12,17 +11,14 @@
     You can also take advantage of Node.js within CEP, passthrough gives you even
     more alternatives for making network requests. */
 
-var host = 'https://msg.pwika.com/panel' 
+var host = 'https://msg.pwika.com/panel'
 var path = `${host}/${VERSION}/${LC}.html`
 
 GETREMOTEFILE(1, path, updateNews)
 
-function updateNews(rien, arg, path){
+function updateNews (rien, arg, path) {
   elapse(21, `Got result from ${path}\n${arg}`)
   newsDiv.innerHTML = arg
-
 }
 
-
-//:::::::::::::::::::::::::::::::::::::::: fin
-
+// :::::::::::::::::::::::::::::::::::::::: fin

@@ -1,41 +1,38 @@
-//@target illustrator
+// @target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
-/*:::::::::::::::::::::::::::::::::::::::: utilities.jsx */
+/* :::::::::::::::::::::::::::::::::::::::: utilities.jsx */
 
-/*———————————————————————————————————————— CONCATENATEPATH(part1, part2)
+/* ———————————————————————————————————————— CONCATENATEPATH(part1, part2)
 
     given a part1 and part2, returns a correct path */
 
-function CONCATENATEPATH(part1, part2){
-
+function CONCATENATEPATH (part1, part2) {
   if (ISMAC) return part1 + '/' + part2
   else return part1 + '\\' + part2
 }
 ///
-/*———————————————————————————————————————— DUMPKEYS(obj) */
+/* ———————————————————————————————————————— DUMPKEYS(obj) */
 
-function DUMPKEYS(obj){
+function DUMPKEYS (obj) {
   var str = ''
 
-  for (var i in obj){
-    try{
-      str += '\n'+i+': '+obj[i]
-    }
-    catch(e){
-      str += '\n'+i+': [error]'
+  for (var i in obj) {
+    try {
+      str += '\n' + i + ': ' + obj[i]
+    } catch (e) {
+      str += '\n' + i + ': [error]'
     }
   }
   alert(str)
 }
 ///
-/*———————————————————————————————————————— ISWEBPAGE()
+/* ———————————————————————————————————————— ISWEBPAGE()
 
     returns true if in a SYNC folder */
 
-function ISWEBPAGE(){
-
+function ISWEBPAGE () {
   var currPath = String(app.activeDocument.path)
 
   if (currPath.indexOf('/') == -1) return false
@@ -47,12 +44,11 @@ function ISWEBPAGE(){
   return true
 }
 ///
-/*———————————————————————————————————————— STRCONTAINSSYNC(arr, str)
+/* ———————————————————————————————————————— STRCONTAINSSYNC(arr, str)
 
     must work on both ~/Documents/myFiles and C:\Users\Main\myFiles */
 
-function STRCONTAINSSYNC(arg){
-
+function STRCONTAINSSYNC (arg) {
   var arr
 
   if (arg.indexOf('/') > -1)
@@ -67,5 +63,4 @@ function STRCONTAINSSYNC(arg){
 }
 ///
 
-//:::::::::::::::::::::::::::::::::::::::: fin
-
+// :::::::::::::::::::::::::::::::::::::::: fin
