@@ -4,17 +4,18 @@
 
 The Illustrator panel of [Pwika](https://github.com/acswift/pwika), a way to build websites in Adobe Illustrator. The designer draws a page, clicks **Save**, and the panel exports it as SVG, ready to go online.
 
-IMG
+![The panel in its three states: no page open, a page open, and all its buttons showing](images/pwika-panel.png)
 
 ## What It Does
 
-The panel recognizes any document saved inside a Pwika site's `SYNC` folder, and shows the address of the site it belongs to. With any other document, it folds itself away.
+The panel recognizes any document saved inside a Pwika site's `SYNC` folder, and shows the address of the site it belongs to. With any other document, it shrinks to three buttons, to get back to the site's pages.
 
 | button | what it does |
 |---|---|
 | **Save** | exports each artboard as an SVG page, then saves the Illustrator file |
 | **Save All** | the same, for every open page |
 | **Check & Repair** | links embedded images, and gathers placed ones in the page's `Links` folder |
+| **Open**, **Reopen** | opens one of the site's pages, or the last one used |
 | **Open Folder** | shows the page's folder — with **option**, the folder of exported SVGs |
 | **Launch Site** | opens the site in the browser |
 | **Pwika Cloud** | opens the site's admin — with **option**, clears the site's cache |
