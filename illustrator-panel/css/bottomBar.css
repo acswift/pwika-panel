@@ -28,6 +28,13 @@ div#bottomDiv a{
   color:var(--hamburger);
 }
 
+/* larger, because the font's + and − are small */
+
+a#linkMore, a#linkLess{
+  font-size:14px;
+  line-height:0; /* keeps the bar the same height */
+}
+
 div#bottomDiv{
   background-color:var(--panelBgDark);
   border-top-color:var(--panelBorder);
