@@ -1,12 +1,6 @@
-/* :::::::::::::::::::::::::::::::::::::::: launchCloud.js */
-
-/* ———————————————————————————————————————— parameters */
-
 var objLabel = TRANSLATE.launchCloudButton
 var objWidth = TRANSLATE.launchCloudButtonWidth
 var objID = 'butt12'
-
-/* ———————————————————————————————————————— configure button */
 
 var obj = document.getElementById(objID)
 if (obj === null) LERT(objID + ' is null')
@@ -14,10 +8,6 @@ if (obj === null) LERT(objID + ' is null')
 obj.value = objLabel
 obj.style.width = objWidth + 'px'
 obj.style.display = 'inline'
-
-/* ———————————————————————————————————————— listener function
-
-  depends on having localStorage URL so not yet */
 
 obj.addEventListener('mouseup', (evn) => {
   var alt = evn.getModifierState('Alt')
@@ -31,13 +21,10 @@ obj.addEventListener('mouseup', (evn) => {
   clearCache()
 })
 
-// :::::::::::::::::::::::::::::::::::::::: cache clearing function
-
 var cacheSuccess = TRANSLATE.cacheSuccess
 var cacheFailure = TRANSLATE.cacheFailure
 
-// ———————————————————————————————————————— fetchRemote(path, callback)
-
+/** Asks the site to clear its cache, with option-click. */
 function clearCache () {
   var path = 'https://' + SITEURL + '/csync'
 
@@ -54,8 +41,7 @@ function clearCache () {
     .catch(function (err) { clearCacheCallback('4') })
 }
 
-// ———————————————————————————————————————— clearCacheCallback(arg)
-
+/** Tells the user whether the cache was cleared. */
 function clearCacheCallback (arg) {
   switch (arg) {
     case '1': LERT(cacheSuccess); break // success
@@ -65,5 +51,3 @@ function clearCacheCallback (arg) {
     default : LERT(cacheFailure) // server returned 200 but not 1
   }
 }
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

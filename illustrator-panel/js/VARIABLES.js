@@ -1,23 +1,4 @@
-/* vim: set foldmethod=marker fmr=/*—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: variables.js
-
-/* ———————————————————————————————————————— in shell.html
-
-var CEP            = new CSInterface()
-CEP.setContextMenu('<Menu></Menu>', function(){})
-
-var TRANSLATE      = CEP.initResourceBundle()
-var ISMAC          = CEP.getOSInformation().substring(0,3) == 'Mac' // boolean    macOS boolean · set in projectManager.js
-var PANELPATH      = CEP.getSystemPath(SystemPath.EXTENSION)
-var MYDOCS         = CEP.getSystemPath(SystemPath.MY_DOCUMENTS)
-
-var HOSTENV        = CEP.getHostEnvironment()
-var LC             = HOSTENV.appUILocale.substr(0,2) // en_US
-var AIVERSION      = HOSTENV.appVersion // illustrator version */
-
-///
-/* ———————————————————————————————————————— set here */
+// VERSION, CEP, TRANSLATE, ISMAC, PANELPATH, MYDOCS, LC and AIVERSION are set in shell.html
 
 const PANELVERSION = VERSION // string shown in info panel · set in shell.html
 const INTMS = 500 // interval for the updating panel
@@ -34,33 +15,23 @@ VARTOCEP('LC', LC)
 VARTOCEP('ISMAC', ISMAC)
 VARTOCEP('PANELVERSION', PANELVERSION)
 VARTOCEP('AIVERSION', AIVERSION)
-///
-/* ———————————————————————————————————————— set in panelManager */
+
+// set in panelManager
 
 let INTERFACE // number     0-3 dark to light
-///
-/* ———————————————————————————————————————— set in projectManager */
 
-let ISPAGE // boolean    if fromtmost doc is a pwika page (in a SYNC folder)
+// set in projectManager
+
+let ISPAGE // boolean    if frontmost doc is a pwika page (in a SYNC folder)
 let LASTPATH // string     last file path for a pwika page
 let SITEURL // string     url of most recent pwika site
 let SYNCPATH // string     absolute path to SYNC folder
-///
-/* ———————————————————————————————————————— set in pwikaLogo */
+
+// set in logo.js
 
 let STYLE = getComputedStyle(document.body) // object, managed in logo.js
-///
-/* ———————————————————————————————————————— load JSON colors
 
-    load Illustrator CSS colors
-    see Illustrator panel colors.ai
-
-    these fields are not in a consistant order
-    from dark to light:
-
-    --labelDisabled
-    --panelBgDark
-    --panelBorder   */
+// Illustrator's colors, from its four themes: see layout/Illustrator colors.ai
 
 if (typeof localStorage.cssVarJson != 'undefined') {
   installColors(localStorage.cssVarJson)
@@ -71,9 +42,7 @@ if (typeof localStorage.cssVarJson != 'undefined') {
   elapse(60, `  requested ${filePath}`)
 }
 
-///
-/* ———————————————————————————————————————— load JSON colors callback */
-
+/** Saves the colors in localStorage, to start faster the next time. */
 function retrieveColors (name, cssVarJson, path) {
   if (cssVarJson == '' || !cssVarJson.includes(':')) {
     elapse(63, `⚠️ cssVarJson is empty or contains no colons`)
@@ -83,9 +52,8 @@ function retrieveColors (name, cssVarJson, path) {
   localStorage.cssVarJson = cssVarJson
   installColors(cssVarJson)
 }
-///
-/* ———————————————————————————————————————— transmit colors to CEP */
 
+/** Creates the colors' CSS variables, and sends them to Illustrator's scripts. */
 function installColors (cssVarJson) {
   if (cssVarJson == '' || !cssVarJson.includes(':')) {
     elapse(77, `⚠️ cssVarJson is empty or contains no colons`)
@@ -98,11 +66,7 @@ function installColors (cssVarJson) {
   cssVars.forEach(({ name, hsl }) => {
     root.style.setProperty(`--${name}`, `hsl(${hsl})`)
     CSSVARTOCEP(name)
-    //  elapse(26, `--${name} set to hsl(${hsl})`)
   })
 }
-///
 
 elapse(70, `variables initialized`)
-
-// :::::::::::::::::::::::::::::::::::::::: fin

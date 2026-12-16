@@ -1,11 +1,4 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/* :::::::::::::::::::::::::::::::::::::::: utilities.js */
-
-/* ———————————————————————————————————————— LERT(msg)
-
-    alerts that don't exit Illustrators space */
-
+/** Shows an alert in Illustrator, not in the panel. */
 function LERT (msg) {
   msg = JSON.stringify(String(msg))
   msg = msg.substr(1, msg.length - 2)
@@ -13,32 +6,25 @@ function LERT (msg) {
   console.log(msg)
   CEP.evalScript('alert("' + msg + '")')
 }
-///
-/* ———————————————————————————————————————— VARTOCEP(varName, val)
 
-    DOESN'T HANDLE ARRAYS
-
-    transmits a JS variable to CEP, as correct type
-    currently JSON is sent in stringified format */
-
+// objects are only sent once an hour: there are 3600000 / 500 calls in an hour
 var JSONCOUNT = 3600000 / 500
 
+/** Copies a variable to Illustrator's scripts, with the same type. Doesn't handle arrays. */
 function VARTOCEP (varName, val) {
-  // —————————————————————————————————————— initialization
-
   var cepVal
 
-  // —————————————————————————————————————— boolean
+  // boolean
 
   if (typeof val == 'boolean') {
     if (val == true) cepVal = 'true'
     if (val == false) cepVal = 'false'
   } else if (val !== '' && !isNaN(val)) {
-    // —————————————————————————————————————— number
+    // number
     // isNaN('') is false, but an empty string has to be sent as a string
     cepVal = val.toString()
   } else if (typeof val == 'object') {
-    // —————————————————————————————————————— JSON
+    // JSON
     if (varName == 'MANIFEST') return true
 
     JSONCOUNT += 1
@@ -49,11 +35,9 @@ function VARTOCEP (varName, val) {
     var str = JSON.stringify(val)
     cepVal = 'decodeJSON("' + encodeURI(str) + '")'
   } else {
-    // —————————————————————————————————————— string
+    // string
     cepVal = 'decodeURI("' + encodeURI(val) + '")'
   }
-
-  // —————————————————————————————————————— impossible to discover
 
   if (typeof cepVal == 'undefined') {
     elapse(75, `impossible to create value from varName ${varName}`)
@@ -64,12 +48,12 @@ function VARTOCEP (varName, val) {
   CEP.evalScript(cepString)
   elapse(83, `CEP: ${cepString}`)
 }
-///
-/* ———————————————————————————————————————— GETREMOTEFILE(passthrough, path, callback)
 
-    used for news & loading JSX files
-    passthrough is usually the name of the requested file */
-
+/**
+ * Gets a file from a server, then calls callback(passthrough, contents, path).
+ *
+ * @param {*} passthrough handed to the callback, usually the name of the file
+ */
 function GETREMOTEFILE (passthrough, path, callback) {
   if (path.slice(0, 4) != 'http') {
     elapse(97, `     fetch file got local path: ${path}`)
@@ -88,7 +72,6 @@ function GETREMOTEFILE (passthrough, path, callback) {
       function (text) {
         if (text == '') throw new Error(`#615 - empty file: ${path}`)
         else {
-          //        elapse(185, `     successfully loaded ${passthrough}`)
           callback(passthrough, text, path)
         }
       }
@@ -99,15 +82,12 @@ function GETREMOTEFILE (passthrough, path, callback) {
       }
     )
 }
-///
-/* ———————————————————————————————————————— GETLOCALFILE(passthrough, path, callback)
 
-    https://stackoverflow.com/questions/39989756/how-do-i-make-a-function-that-returns-the-value-of-a-local-text-file-in-javascri
-
-    takes passthrough variable, path, and callback function
-
-    no choice of source — there's only one local source */
-
+/**
+ * Gets one of the panel's own files, then calls callback(passthrough, contents, path).
+ *
+ * @param {*} passthrough handed to the callback, usually the name of the file
+ */
 function GETLOCALFILE (passthrough, path, callback) {
   path = path + '?' + Math.random()
 
@@ -125,28 +105,12 @@ function GETLOCALFILE (passthrough, path, callback) {
     elapse(47, `GETLOCALFILE() - file not found: ${path}\n\n    ${txt}\n `)
   }
 }
-///
-/* ———————————————————————————————————————— FETCHLOCAL(file)
 
-    developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/reject
-
-    replaces "fetch" function in remote version
-    returns a promise object (see link above)
-
-    the Promise contains a fetch request that has 4 parts:
-
-    1. creation of request with new
-
-    2. add listener to request to send ("resolve" from promise) contents
-
-    3. add listener for error to send ("reject" from promise) error
-
-    4. request submission, "send"
-
-    resolve and reject are here because here is where I decide
-    what counts as a resolution or a rejection, but they are
-    HANDLED in the calling function, GETLOCALFILE()  */
-
+/**
+ * Does the work of fetch(), which can't read local files.
+ *
+ * @returns {Promise<string>} the contents of the file
+ */
 function FETCHLOCAL (file) {
   return new Promise(function (resolve, reject) {
     var localRequest = new XMLHttpRequest()
@@ -163,23 +127,18 @@ function FETCHLOCAL (file) {
     localRequest.send()
   })
 }
-///
-/* ———————————————————————————————————————— ALERTPALETTE(arg)
 
-    colors:
-    background: labelText
-          text: panelBg
-
-    CSSVARTOCEP isin colorUtilites.js */
-
+/**
+ * colors:
+ * background: labelText
+ *       text: panelBg
+ *
+ * CSSVARTOCEP isin colorUtilites.js
+ */
 function ALERTPALETTE (arg) {
   var cmd = 'ALERTPALETTE("' + TRANSLATE[arg] + '")'
   CEP.evalScript(cmd, ALERTPALETTECALLBACK)
 }
-///
-/* ———————————————————————————————————————— ALERTPALETTECALLBACK(arg)
-
-    */
 
 function ALERTPALETTECALLBACK (arg) {
   var alertSeconds = 1.5 // how long alert will show
@@ -187,18 +146,17 @@ function ALERTPALETTECALLBACK (arg) {
   var cmd = arg + '.hide()'
   setTimeout(function () { CEP.evalScript(cmd) }, alertSeconds * 1000)
 }
-///
-/* ———————————————————————————————————————— ENABLEOBJECT(objId)
 
-    used to renable buttons after they are disabled
-    while saving, for example */
-
+/** Turns a button back on after it was disabled, while saving for example. */
 function ENABLEOBJECT (objId) {
   window[objId].disabled = false
 }
-///
-/* ———————————————————————————————————————— STANDBYCALLBACK() */
 
+/**
+ * Shows the result of a script in the panel for a moment, or nothing if it's empty.
+ *
+ * @param {string} arg the name of a message in locale/messages.properties
+ */
 function STANDBYCALLBACK (arg) {
   if (arg == '') {
     standbyDiv.style.display = 'none'
@@ -213,15 +171,8 @@ function STANDBYCALLBACK (arg) {
     standbyDiv.style.display = 'none'
   }, STANDBYMS)
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: color utilities
-
-/* ———————————————————————————————————————— CSSVARTOCEP(varName)
-
-    reads a CSS variable declaration
-    creates a variable in CEP with the same name */
-
+/** Copies a CSS color to a variable of the same name in Illustrator's scripts. */
 function CSSVARTOCEP (varName) {
   var hslString = STYLE.getPropertyValue(`--${varName}`)
 
@@ -231,20 +182,15 @@ function CSSVARTOCEP (varName) {
   }
 
   var hslArray = STRTOHSLARRAY(hslString)
-  // elapse(228, `${hslString} converted to ${hslArray.join(',')}`)
 
   var rgbArray = HSLTORGBARRAY(hslArray)
   var rgbString = '[' + rgbArray.join(',') + ']'
   var cepString = `${varName}=${rgbString}`
 
-  // LERT(cepString)
   CEP.evalScript(cepString)
 }
-///
-/* ———————————————————————————————————————— SETDIMACCENT()
 
-    defines a dim version of the bright accent color */
-
+/** Makes a dim version of the accent color, the one the user picks by clicking the logo. */
 function SETDIMACCENT () {
   var hslString = localStorage.accentBright
 
@@ -277,22 +223,18 @@ function SETDIMACCENT () {
   localStorage.accentDim = hslString
   elapse(142, `wrote to LS: accentDim=${hslString}`)
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: color sub-functions
-
-/* ———————————————————————————————————————— STRTOHSLARRAY(str)
-
-    accepts a string of format 'hsl(120, 50%, 50%)'
-    with or without commas, with any number of spaces
-
-    returns an array of three 0-1 values */
-
+/**
+ * Reads a color such as 'hsl(120, 50%, 50%)', with or without commas.
+ *
+ * @returns {number[]} [0-360, 0-100, 0-100]
+ */
 function STRTOHSLARRAY (str) {
   str = str.slice(4, -1) // remove hsl( & )
   str = str.replace(/,/g, '') // remove commas
 
   str = str.replace(/\s+/g, ' ').trim()
+
   // \s matches any whitespace character
   // + means "one or more"
 
@@ -304,15 +246,14 @@ function STRTOHSLARRAY (str) {
 
   return [h, s, l]
 }
-///
-/* ———————————————————————————————————————— HSLTORGBARRAY(hslArr)
 
-    accepts three values: 0-360, 0-100, 0-100
-    returns an array of three 0-1 values
-
-    axonflux.com/handy-rgb-to-hsl-and-rgb-to-hsv-color-model-c
-    stackoverflow.com/a/9493060 */
-
+/**
+ * See https://axonflux.com/handy-rgb-to-hsl-and-rgb-to-hsv-color-model-c
+ * and https://stackoverflow.com/a/9493060
+ *
+ * @param {number[]} hslArr [0-360, 0-100, 0-100]
+ * @returns {number[]} three values from 0 to 1
+ */
 function HSLTORGBARRAY (hslArr) {
   var h = hslArr[0] / 360
   var s = hslArr[1] / 100
@@ -333,13 +274,8 @@ function HSLTORGBARRAY (hslArr) {
 
   return [r, g, b]
 }
-///
-/* ———————————————————————————————————————— RGBSEPARATOR(m1, m2, h)
 
-    accepts three 0-1 values
-
-    returns a number from 0-1 */
-
+/** Part of HSLTORGBARRAY: calculates one of the three colors, from 0 to 1. */
 function RGBSEPARATOR (m1, m2, h) {
   if (h < 0) h += 1
   if (h > 1) h -= 1
@@ -350,6 +286,3 @@ function RGBSEPARATOR (m1, m2, h) {
 
   return m1
 }
-///
-
-// :::::::::::::::::::::::::::::::::::::::: fin

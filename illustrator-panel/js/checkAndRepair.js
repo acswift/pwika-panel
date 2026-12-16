@@ -1,9 +1,3 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: checkAndRepair.js / checkAndRepair.jsx
-
-/* ———————————————————————————————————————— configure button */
-
 var objLabel = TRANSLATE.checkAndRepairButton
 var objWidth = TRANSLATE.checkAndRepairButtonWidth
 var objID = 'butt41'
@@ -14,10 +8,6 @@ if (obj === null) LERT(objID + ' is null')
 obj.value = objLabel
 obj.style.width = objWidth + 'px'
 obj.style.display = 'inline'
-///
-/* ———————————————————————————————————————— listener function
-
-  opens folder based on localStorage lastPath */
 
 obj.addEventListener('mouseup', (evn) => {
   standbyBanner.innerHTML = TRANSLATE.verifying
@@ -28,6 +18,3 @@ obj.addEventListener('mouseup', (evn) => {
     CEP.evalScript('checkAndRepair()', STANDBYCALLBACK)
   }, 200)
 })
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

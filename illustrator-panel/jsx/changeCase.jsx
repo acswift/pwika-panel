@@ -1,48 +1,14 @@
-// @target illustrator
+//@target illustrator
 
-// :::::::::::::::::::::::::::::::::::::::: changeCase.js / changeCase.jsx
-
-/* remove groups —————————————————————————————————————————————————————————————
-
-    this should only happen if group length is 1
-
-    while (selection[0] instanceof GroupItem){
-      app.activeDocument.selection = selection[0].pageItems[0]
-      var selection = app.activeDocument.selection;
-      alert('Group Removed')
-    }
-
-    // selected item is not text ———————————————————————————————————————————————
-
-    if (!selectedChars && !(selection[0] instanceof TextFrame)){
-      alert('Please select text')
-      return true
-    }
-
-    I don't need to return an error, because there is no alert anyway */
-
-/* ———————————————————————————————————————— notes
-
-     needs to work with
-
-     • selected characters
-     • a selected block
-     • several selected objects
-     • mix of objects & groups
-     • a group of one member (text and group are both selected)
-
-     all I need is case of first letter
-     the rest I can do with a menu command
-
-     two cases:
-
-     • some characters selected with cursor
-     • objects with text selected */
-
-// :::::::::::::::::::::::::::::::::::::::: program SHOULD WORK FOR MULTIPLE SELECTION
-
+/**
+ * Changes the selected text to uppercase, or to lowercase if its first letter is a capital.
+ *
+ * The selection can be characters, a block of text, several objects or a group.
+ *
+ * @param {boolean} alt capitalizes each word instead
+ */
 function changeCase (alt) {
-  // guards  ———————————————————————————————————————————————
+  // guards
 
   // no open documents
   if (app.documents.length < 1) return
@@ -50,13 +16,13 @@ function changeCase (alt) {
   // no selection
   if (app.activeDocument.selection.length < 1) return // triggered by 1-element group where only sub-element is selected
 
-  // extract text from selection  ————————————————————————————————————————
+  // extract text from selection
 
   var selection = app.activeDocument.selection
 
   var allChars = selectionText(selection)
 
-  // is first letter upper or lower? ———————————————————————————————————————————
+  // is first letter upper or lower?
 
   var isLower
 
@@ -73,7 +39,7 @@ function changeCase (alt) {
 
   if (typeof isLower == 'undefined') return
 
-  // execute appropriate menu command ——————————————————————————————————————————
+  // execute appropriate menu command
 
   if (alt)
     app.executeMenuCommand('Title Case Change Case Item')
@@ -85,17 +51,7 @@ function changeCase (alt) {
   return
 }
 
-// :::::::::::::::::::::::::::::::::::::::: functions
-
-/* ———————————————————————————————————————— selectionText(selection)
-
-    app.activeDocument.selection is always an Array, even if one
-    item is selected. If only a character range is selected (i.e. a
-    TextRange), Illustrator actually returns a TextRange object, not
-    an array. That distinction is key.
-
-    Thanks ChatGPT ! */
-
+/** @returns {string} all the text in the selection, including in groups */
 function selectionText (selection) {
   var res = ''
 
@@ -120,24 +76,14 @@ function selectionText (selection) {
   return res
 }
 
-/* ———————————————————————————————————————— isGroup(sel){
-
-    returns true if selection is a group, false otherwise
-    no protection against empty selection */
-
+/** @returns {boolean} is the selection a group? It must not be empty. */
 function isGroup (selection) {
   if (selection[0].typename === 'GroupItem') return true
   return false
 }
 
-/* ———————————————————————————————————————— groupLength(sel)
-
-    returns number of items in a group
-    no protection against empty selection */
-
+/** @returns {number} how many items are in the group. The selection must not be empty. */
 function groupLength (sel) {
   if (!isGroup(sel)) return 0
   return sel[0].pageItems.length
 }
-
-// :::::::::::::::::::::::::::::::::::::::: fin

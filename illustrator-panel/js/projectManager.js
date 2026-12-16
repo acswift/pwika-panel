@@ -1,15 +1,9 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: projectManager.jsx / projectManager.js
-
-/* ———————————————————————————————————————— initialization */
-
 ISPAGE = false // boolean    if frontmost doc is a pwika page (in a SYNC folder)
 LASTPATH = '' // string     last file path for a pwika page
 SITEURL = '' // string     url of most recent pwika site
 SYNCPATH = '' // string     absolute path to SYNC folder
-///
-/* ———————————————————————————————————————— recover localStorage */
+
+// from the last session
 
 if (typeof localStorage.LASTPATH != 'undefined')
   LASTPATH = localStorage.LASTPATH
@@ -23,28 +17,18 @@ if (typeof localStorage.SYNCPATH != 'undefined')
 VARTOCEP('LASTPATH', LASTPATH)
 VARTOCEP('SITEURL', SITEURL)
 VARTOCEP('SYNCPATH', SYNCPATH)
-///
-/* ———————————————————————————————————————— setInterval CEP.evalScript('projectManager()') */
+
+// ask Illustrator which document is in front, twice a second
 
 var projectManagerInterval = setInterval(function () {
   CEP.evalScript('projectManager()', projectManagerCallback)
 }, INTMS)
-///
-/* ———————————————————————————————————————— projectManagerCallback(arg)
-
-    jsx/projectManager.jsx:
-
-    resArray.push( '"isPwika":"' +ISPAGE+'"' )
-    resArray.push('"syncPath":"' +SYNCPATH+'"')
-    resArray.push( '"siteURL":"' +SITEURL +'"')
-    resArray.push('"lastPath":"' +LASTPATH+'"')  */
 
 let lastBadAnswer = '' // to log each error once, not twice a second
 
+/** Receives the answer of jsx/projectManager.jsx: is the document in front a Pwika page, and of which site? */
 function projectManagerCallback (arg) {
-// elapse(46, `\n ISPAGE = ${ISPAGE}\n SITEURL = ${SITEURL}\nSYNCPATH = ${SYNCPATH}\nLASTPATH = ${LASTPATH}`)
-
-  /* —————————————————————————————————————— set panel title */
+  // set panel title
 
   if (typeof SITEURL != 'undefined')
     if (SITEURL != '') {
@@ -56,16 +40,16 @@ function projectManagerCallback (arg) {
       CEP.setWindowTitle(panelTitle)
     } else
       CEP.setWindowTitle('Pwika')
-  ///
-  /* —————————————————————————————————————— guard no file open */
+
+  // guard no file open
 
   if (arg == '' || !arg.includes(':')) {
     ISPAGE = false
     elapse(65, 'no file open (argument was empty or did not include a colon)')
     return true
   }
-  ///
-  /* —————————————————————————————————————— parse JSON */
+
+  // parse JSON
 
   try {
     var results = JSON.parse(arg)
@@ -76,8 +60,8 @@ function projectManagerCallback (arg) {
     lastBadAnswer = arg
     return true
   }
-  ///
-  /* —————————————————————————————————————— guards */
+
+  // guards
 
   if (typeof results.isPwika == 'undefined') {
     elapse(38, '⚠️ projectManagerCallback did not receive isPwika')
@@ -98,38 +82,30 @@ function projectManagerCallback (arg) {
     elapse(53, '⚠️ projectManagerCallback did not receive lastPath')
     return true
   }
-  ///
-  /* —————————————————————————————————————— not pwika site */
+
+  // not pwika site
 
   if (results.isPwika == 'false') {
     ISPAGE = false
     elapse(106, 'ISPAGE = false')
     return
   }
-  ///
-  /* —————————————————————————————————————— is pwika site */
+
+  // is pwika site
 
   SYNCPATH = results.syncPath
   localStorage.SYNCPATH = SYNCPATH
-  // elapse(109, `SYNCPATH=${SYNCPATH}`)
 
   SITEURL = results.siteURL
   localStorage.SITEURL = SITEURL
-  // elapse(113, `SITEURL=${SITEURL}`)
 
   if (SITEURL == '') siteUrlAlert()
 
   LASTPATH = results.lastPath
   localStorage.LASTPATH = LASTPATH
-  // elapse(117, `LASTPATH=${LASTPATH}`)
-  ///
 
   ISPAGE = true
-
-  // elapse(129, `ISPAGE = true\n        SYNCPATH = ${SYNCPATH}\n         SITEURL = ${SITEURL}\n        LASTPATH = ${LASTPATH}`)
 }
-///
-/* ———————————————————————————————————————— siteUrlAlert() */
 
 let urlWasWarned = false
 
@@ -138,6 +114,3 @@ function siteUrlAlert () {
 
   urlWasWarned = true
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

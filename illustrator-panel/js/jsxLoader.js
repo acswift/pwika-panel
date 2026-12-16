@@ -1,11 +1,8 @@
-/* vim: set foldmethod=marker fmr=/*—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: jsxLoader.js
-
-/* ———————————————————————————————————————— CEP command string
-
-     returns a directory listing of the jsx subdirectory
-     based on a function written by ChatGPT */
+// Loads Illustrator's scripts, the files in jsx/.
+//
+// The first time, Illustrator is asked for the list of files (cmd, then directoryListFilter),
+// each file is read, sent to Illustrator and saved in localStorage (jsxToCep).
+// After that, they come straight from localStorage, which is faster.
 
 var dirPath = `${PANELPATH}/jsx`
 
@@ -24,25 +21,6 @@ var cmd = `(function(){
 
   return fileNames.join('|')
 })()`
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: program
-
-    this is a chain:
-
-    get from LS if possible, otherwise...
-
-    CEP command:
-    1. send directory request to CEP with callback directoryListFilter
-
-    directoryListFilter:
-    2A. remove any non-jsx files
-    2B. request actual file, with callback jsxToCep
-
-    jsxToCep:
-    3. send file contents to CEP */
-
-/* ———————————————————————————————————————— get from LS if possible */
 
 // after an update of the panel, the scripts and colors in LS are the old ones
 if (localStorage.jsxVersion !== VERSION) {
@@ -64,25 +42,12 @@ if (typeof localStorage.jsxList != 'undefined') {
   CEP.evalScript(cmd, directoryListFilter)
 }
 
-///
-/* ———————————————————————————————————————— directoryListFilter(result)
-
-    using node adds approx. 1 second to startup time
-
-    returns a file list from a given local directory in
-    the plugin, containing files with a given extension
-
-    this can only be done at Illustrator startup, so we
-    store the result in localStorage
-
-    requires the following in manifest.xml:
-
-     <CEFCommandLine>
-       <Parameter>--enable-nodejs</Parameter>
-     </CEFCommandLine>    */
-
+/**
+ * Keeps the .jsx files from the list, and asks for each one.
+ *
+ * Node.js could list them too, but it adds about a second to the startup.
+ */
 function directoryListFilter (result) {
-  // elapseGroup(10, `received jsx directory listing from CEP`)
   elapse(10, `received jsx directory listing from CEP`)
 
   var jsxList = result.split('|')
@@ -96,18 +61,15 @@ function directoryListFilter (result) {
   }
 
   if (jsxList.length == 0) {
-    // elapseGroup(80, `⚠️ jsxList.length is zero, aborting`)
     elapse(80, `⚠️ jsxList.length is zero, aborting`)
     return
   }
 
   localStorage.jsxList = jsxList.join('|')
-  // elapseGroup(85, `jsxList stored in localStorage.jsxList`)
   elapse(85, `jsxList stored in localStorage.jsxList`)
 
   elapseGroupEnd()
   elapseGroup(87, `requesting JSX content (${jsxList.length} files)...`)
-  // elapse(87, `requesting JSX content (${jsxList.length} files)...`)
 
   for (var x = 0; x < jsxList.length; x++) {
     var path = `jsx/${jsxList[x]}`
@@ -118,16 +80,10 @@ function directoryListFilter (result) {
   elapseGroupEnd()
 }
 
-///
-/* ———————————————————————————————————————— jsxToCep(fileName, contents, path)
-
-     evaluates the contents of a file so that it will
-     be available in CEP */
-
+/** Sends a script to Illustrator, and saves it in localStorage. */
 function jsxToCep (fileName, contents, path) {
   if (ELAPSEDEPTH == 0) {
     elapseGroup(37, 'importing JSX into CEP')
-    // elapse(37, 'importing JSX into CEP')
   }
 
   if (contents == '') {
@@ -141,13 +97,9 @@ function jsxToCep (fileName, contents, path) {
 
   setTimeout(elapseGroupCheck, 1000)
 }
-///
-/* ———————————————————————————————————————— elapseGroupMgmt() */
 
 function elapseGroupCheck () {
   if (ELAPSEDEPTH == 0) {
     elapseGroupEnd()
   }
 }
-
-// :::::::::::::::::::::::::::::::::::::::: fin

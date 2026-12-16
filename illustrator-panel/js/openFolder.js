@@ -1,19 +1,9 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/* :::::::::::::::::::::::::::::::::::::::: openFolder.js
-
-    two buttons: closed and open states */
-
-/* ———————————————————————————————————————— configure "closed" button */
-
-// ———————————————————————————————————————— parameters
+// two buttons: closed and open states
 
 var objLabel = TRANSLATE.closedOpenFolderButton
 var objWidth = TRANSLATE.closedOpenFolderButtonWidth
 var objID = 'buttC1'
 
-// ———————————————————————————————————————— configure button
-
 var obj = document.getElementById(objID)
 if (obj === null) LERT(objID + ' is null')
 
@@ -21,22 +11,16 @@ obj.value = objLabel
 obj.style.width = objWidth + 'px'
 obj.style.display = 'inline'
 
-// ———————————————————————————————————————— listener function
-
 obj.addEventListener('mouseup', (evn) => {
   var alt = evn.getModifierState('Alt')
   if (alt) openSVGfolder()
   else openFolder()
 })
-///
-/* ———————————————————————————————————————— configure regular button */
 
 var objLabel = TRANSLATE.openFolderButton
 var objWidth = TRANSLATE.openFolderButtonWidth
 var objID = 'butt31'
 
-// ———————————————————————————————————————— configure button
-
 var obj = document.getElementById(objID)
 if (obj === null) LERT(objID + ' is null')
 
@@ -49,15 +33,8 @@ obj.addEventListener('mouseup', (evn) => {
   if (alt) openSVGfolder()
   else openFolder()
 })
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: main function */
-
-/* ———————————————————————————————————————— openFolder()
-
-    for PC, path should be correct string — no extra
-    slashes except those necessary to define the string */
-
+/** Shows the folder of the last page used. */
 function openFolder () {
   let path
 
@@ -69,9 +46,8 @@ function openFolder () {
 
   elapse(75, `openFolder returned: ${res}`)
 }
-///
-/* ———————————————————————————————————————— openSVGfolder() */
 
+/** Shows the folder of exported SVGs. */
 function openSVGfolder (alt) {
   if (SYNCPATH == '') {
     LERT(TRANSLATE.noProject)
@@ -85,6 +61,3 @@ function openSVGfolder (alt) {
 
   elapse(90, `openSVGfolder returned: ${res}`)
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

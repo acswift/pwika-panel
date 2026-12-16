@@ -1,50 +1,11 @@
-// @target illustrator
+//@target illustrator
 
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: checkAndRepair.js / checkAndRepair.jsx
-
-/* ———————————————————————————————————————— notes
-
-    this checks images for being
-    - embedded
-    - placed from outside Links folder
-
-    if errors or warnings provides an alert
-    and returns ''
-
-    otherwise returns a success message (localized)
-
-    fixEmbeddedImage can return either warning or error depending on if image can be fixed
-    we'll deal with that later
-
-    fixEmbeddedImage (embedded images)
-
-    to add once old functionality has been repaired
-    • embedded images
-    • non-native items
-    • artboard names don't match likely screen codes
-    • artboard sizes don't match likely screen sizes
-    • unsupported techniques (mesh, filters)
-    • missing font
-    • correct text tracking
-    • effect › stylize
-    • opacity masks
-    • freeform gradients
-    • layer blending modes
-    • gradient midpoints
-    • cloud images
-    • TT automatic uppercase see JavaScript Scripting Reference p24 */
-
-///
-
-// :::::::::::::::::::::::::::::::::::::::: main
-
-/* ———————————————————————————————————————— program */
-
+/**
+ * Links embedded images, and gathers placed ones in the page's Links folder.
+ *
+ * @returns {string} 'noProblems', or '' if an alert was shown
+ */
 function checkAndRepair () {
-  /* —————————————————————————————————————— initialization */
-
   var d = new Date()
   STARTMS = d.getTime()
 
@@ -58,37 +19,26 @@ function checkAndRepair () {
   IMAGESFIXED = [] // array of arrays [name, boolean warning/error, message]
   IMAGESFAILED = [] // array of arrays [name, boolean warning/error, message]
 
-  ///
-  /* —————————————————————————————————————— store layer & pageItem states */
+  // store layer & pageItem states
 
   var stateArray = saveLayerStates(doc, [])
   var itemArray = saveItemStates(doc, [])
-  // alert('itemArray\n'+itemArray.join('\n'))
-  ///
 
-  // :::::::::::::::::::::::::::::::::::::: checking & repairing
-
-  /* —————————————————————————————————————— Links folder      create if necessary */
+  // create the Links folder if necessary
 
   var linksFolderObj = Folder(CONCATENATEPATH(doc.path, 'Links'))
   if (!Folder(linksFolderObj).exists) {
     Folder(linksFolderObj).create()
     REPAIRS.push(TRANSLATE[LC].linksCreated)
   }
-  ///
-  /* —————————————————————————————————————— artboards         delete erroneous */
+
+  // delete artboards created by mistake
 
   var msgArray = removeExtraArtboards(doc)
   if (msgArray.length > 0) REPAIRS.push(msgArray)
-  ///
-  /* —————————————————————————————————————— embedded images   place if possible (rasterItems)
 
-      these are treated before placed images, because they will be
-      changed to placed in the next step
-
-      fixEmbeddedImage() returns image filename, success/failure, message
-
-      negative loop because length gets shorter as we go */
+  // link embedded images, from the last to the first because the list gets shorter
+  // it has to be done before the placed images, since they become placed images
 
   var len = doc.rasterItems.length
   for (var x = len - 1; x > -1; x--) {
@@ -98,10 +48,8 @@ function checkAndRepair () {
     if (msgArray.length > 0)
       IMAGESMODIFIED.push(msgArray)
   }
-  ///
-  /* —————————————————————————————————————— placed images     move to Links
 
-      fixPlacedImage() returns image filename, success/failure, message */
+  // gather placed images in the Links folder
 
   var len = doc.placedItems.length
   for (var x = len; x > 0; x--) {
@@ -111,26 +59,14 @@ function checkAndRepair () {
     if (msgArray.length > 0)
       IMAGESMODIFIED.push(msgArray)
   }
-  ///
 
-  // :::::::::::::::::::::::::::::::::::::: clean up
-
-  /* —————————————————————————————————————— restore layer & pageItem states */
+  // restore layer & pageItem states
 
   restoreItemStates(doc, itemArray)
   restoreLayerStates(doc, stateArray)
-  ///
-  /* —————————————————————————————————————— sort image messages into success/failed
 
-      two lists of messages are created:
-      - fixed images
-      - failed repairs
-
-      an image that has two fixes:
-      - embedded › linked
-      - moved to Links
-
-      should show only one message, the second */
+  // sort the images into fixed and failed
+  // an image that was linked, then moved, only shows the second message
 
   for (var x = 0; x < IMAGESMODIFIED.length; x++) {
     if (!IMAGESMODIFIED[x][1])
@@ -143,27 +79,22 @@ function checkAndRepair () {
       else IMAGESFIXED[index] = IMAGESMODIFIED[x]
     }
   }
-  ///
-  // ———————————————————————————————————————— alert user
+
+  // alert user
 
   if (!alertChecked(doc)) return 'noProblems' // must be in locale/messages.properties
   else return ''
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: primary functions
-
-/* ———————————————————————————————————————— removeExtraArtboards(doc)
-
-    deletes artboards that have been created by error */
-
+/**
+ * Deletes the artboards created by mistake: their names contain a space, like "Artboard 1".
+ *
+ * @returns {string[]} a message for each one
+ */
 function removeExtraArtboards (doc) {
   var len = doc.artboards.length
   var res = []
-  // alert(len)
   for (var x = len - 1; x > -1; x--) {
-    //  alert('x: '+x)
-    //  alert('name: '+doc.artboards[x].name)
     if (doc.artboards[x].name.indexOf(' ') > 0) {
       var tmp = TRANSLATE[LC].artboardRemoved1 + ' "' + doc.artboards[x].name + '" ' + TRANSLATE[LC].artboardRemoved2
       res.push(tmp)
@@ -172,24 +103,16 @@ function removeExtraArtboards (doc) {
   }
   return res
 }
-///
-/* ———————————————————————————————————————— fixEmbeddedImage(obj)
 
-    looks for the original file for an embedded image
-    adds new, placed image and deletes embedded image
-
-    takes an embedded image and tries to change it to
-    a link to an external file. Not sure what happens
-    if the original cannot be found, a yellow rectangle
-    is placed over the image — function yellowRectangle()
-
-    returns image filename, succes/failure, message if modification
-    returns [] if no change */
-
+/**
+ * Replaces an embedded image with a link to its original file.
+ *
+ * If the file can't be found, a yellow rectangle is drawn over the image.
+ *
+ * @returns {Array} [file name, success, message], or [] if nothing changed
+ */
 function fixEmbeddedImage (doc, originalImage) {
   if (!originalImage.layer.printable) return []
-
-  /* —————————————————————————————————————— setup */
 
   var imageParent = originalImage.parent
   var imageDepth = originalImage.absoluteZOrderPosition
@@ -200,12 +123,12 @@ function fixEmbeddedImage (doc, originalImage) {
     if (originalImage.name.length > 0) imageName = originalImage.name
     else imageName = TRANSLATE[LC].missingImage
   }
-  ///
-  /* —————————————————————————————————————— is format supported? */
+
+  // is format supported?
 
   var supportedFormat = checkSupportedFormat(originalImage) // boolean
-  ///
-  /* —————————————————————————————————————— is original findable? */
+
+  // is original findable?
 
   var missingOriginal = true
 
@@ -215,17 +138,15 @@ function fixEmbeddedImage (doc, originalImage) {
     missingOriginal = false
   } catch (e) { }
 
-  // alert('status: '+originalImage.status) // RasterLinkState.DATAFROMFILE
-
   if (originalImage.status != 'RasterLinkState.DATAFROMFILE') // this is a precaution
     missingOriginal = true // not encountered so far
-  ///
-  /* —————————————————————————————————————— can't fix: create new yellow square  */
+
+  // can't fix: create new yellow square
 
   if (!supportedFormat || missingOriginal)
     replacementImage = yellowRectangle(originalImage)
-  ///
-  /* —————————————————————————————————————— can fix: create new image for fix */
+
+  // can fix: create new image for fix
 
   if (supportedFormat && !missingOriginal) {
     replacementImage = imageParent.placedItems.add()
@@ -238,16 +159,15 @@ function fixEmbeddedImage (doc, originalImage) {
     var moveMatrix = app.getScaleMatrix(100, -100)
     replacementImage.transform(moveMatrix)
   }
-  ///
-  /* —————————————————————————————————————— fix the image depth */
+
+  // fix the image depth
 
   app.redraw() // or use while loop to wait for absoluteZOrderPosition to be defined
 
   while (replacementImage.absoluteZOrderPosition > imageDepth + 1) // NECESSARY BUT THROWS ERROR RIGHT NOW
     replacementImage.zOrder(ZOrderMethod.SENDBACKWARD)
 
-  ///
-  /* —————————————————————————————————————— prepare response */
+  // prepare response
 
   if (!supportedFormat) { // unsupported format = yellow triangle
     replacementImage.name = TRANSLATE[LC].badFormat
@@ -264,31 +184,21 @@ function fixEmbeddedImage (doc, originalImage) {
 
     originalImage.remove()
   }
-  ///
 
   return [imageName, success, msg]
 }
-///
-/* ———————————————————————————————————————— fixPlacedImage(doc, img) ADD YELLOW BOX
 
-    three cases:
-
-    image is far away
-    image is in same folder as Ai doc
-    image is in links folder already
-
-    image can't be missing unless it
-    was moved after document was opened
-
-    copy if outside of current folder, otherwise move
-
-    returns image filename, succes/failure, message if modification
-    returns [] if no change */
-
+/**
+ * Moves or copies a placed image to the page's Links folder.
+ *
+ * It's moved if it was next to the page, and copied if it was anywhere else.
+ *
+ * @returns {Array} [file name, success, message], or [] if nothing changed
+ */
 function fixPlacedImage (doc, image) {
   if (!image.layer.printable) return []
 
-  /* —————————————————————————————————————— no file */
+  // no file
 
   try {
     image.file.name // didn't work with typeof
@@ -308,8 +218,6 @@ function fixPlacedImage (doc, image) {
     msg = TRANSLATE[LC].hasNoFile
     return [n, false, msg]
   }
-  ///
-  /* —————————————————————————————————————— setup */
 
   var imageName = image.file.name
   var imageFolder = image.file.path
@@ -320,12 +228,12 @@ function fixPlacedImage (doc, image) {
   var correctImagePath = CONCATENATEPATH(linksFolder, imageName)
 
   var msg // message for user
-  ///
-  /* —————————————————————————————————————— no need to repair */
+
+  // no need to repair
 
   if (currentImagePath == correctImagePath) return []
-  ///
-  /* —————————————————————————————————————— is it a Creative Cloud image? */
+
+  // is it a Creative Cloud image?
 
   var isCloud = String(image.file).indexOf('Creative%20Cloud%20Libraries')
   if (isCloud > 0) {
@@ -333,8 +241,8 @@ function fixPlacedImage (doc, image) {
     imageName = image.name + '-CC' + ext
     correctImagePath = CONCATENATEPATH(linksFolder, imageName)
   }
-  ///
-  /* —————————————————————————————————————— is image already in correct location ? */
+
+  // is image already in correct location ?
 
   var replacementFile = new File(correctImagePath) // hypothetical until actually created
 
@@ -343,29 +251,23 @@ function fixPlacedImage (doc, image) {
     image.file.copy(replacementFile)
     msg = TRANSLATE[LC].copiedToLinks
   }
-  ///
-  /* —————————————————————————————————————— delete original if moved */
+
+  // delete original if moved
 
   if (imageFolder == pageFolder) {
     image.file.remove()
     msg = TRANSLATE[LC].movedToLinks
   }
-  ///
 
   image.file = replacementFile
   return [imageName, true, msg]
 }
-///
-/* ———————————————————————————————————————— alertChecked(doc)
 
-    if problems, shows alert else returns ''
-    alert with:
-    - elapsed time
-    - errors (big problems)
-    - warnings (minor problems)
-    - image fixes
-    - failed image repairs */
-
+/**
+ * Shows what was repaired, and what could not be.
+ *
+ * @returns {boolean} false if there was nothing to show
+ */
 function alertChecked (doc) {
   var title = doc.name
   var bodyParts = []
@@ -402,15 +304,8 @@ function alertChecked (doc) {
   alert(msg)
   return true
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: utility functions
-
-/* ———————————————————————————————————————— yellowRectangle(obj)
-
-  create translucent rectangle to signal embedded images
-  that can't be found and need to be replaced */
-
+/** Draws a translucent rectangle over an image that has to be replaced. */
 function yellowRectangle (obj) {
   var alertColor = new RGBColor()
   alertColor.red = 192; alertColor.green = 255; alertColor.blue = 0
@@ -432,35 +327,22 @@ function yellowRectangle (obj) {
 
   return rec
 }
-///
-/* ———————————————————————————————————————— nameExists(str, arrayList)
 
-    var index = nameExists(name, IMAGESFIXED)
-
-    accepts a name, and an array of 3-element arrays
-    of which the first is a name.
-
-    if the name is found in the first element of an existing
-    member of the list, return the index
-
-    else return -1 */
-
+/**
+ * @param {Array[]} arrayList its items start with a name
+ * @returns {number} the position of the name in the list, or -1
+ */
 function nameExists (str, arrayList) {
   for (var x = 0; x < arrayList.length; x++)
     if (str == arrayList[x][0]) return x
 
   return -1
 }
-///
-/* ———————————————————————————————————————— convertArray(envArray)
 
-    accepts an array of three-element arrays:
-    name, success/fail boolean, message
-
-    returns string */
-
-// empty arrays were added to beginning of envArray
-
+/**
+ * @param {Array[]} arr items such as [name, success, message]
+ * @returns {string} a line for each
+ */
 function convertArray (arr) {
   if (arr.length == 0) return ''
 
@@ -471,13 +353,8 @@ function convertArray (arr) {
 
   return result.join('\n')
 }
-///
-/* ———————————————————————————————————————— getAlertDepth(img)
 
-    This exists so that yellow highlight boxes will be:
-    - in front of image if image is not grouped
-    - in front of group if image is grouped */
-
+/** @returns {number} the position of the image, or of the group it's in */
 function getAlertDepth (img) {
   if (img.parent.typename != 'GroupItem')
     return img.absoluteZOrderPosition
@@ -486,26 +363,17 @@ function getAlertDepth (img) {
   while (obj.parent.typename == 'GroupItem')
     obj = obj.parent
 
-  // alert('Group depth: '+obj.absoluteZOrderPosition)
   return obj.absoluteZOrderPosition
 }
-///
-/* ———————————————————————————————————————— getExtension(path)
 
-    */
-
+/** @returns {string} the extension of a file, such as .jpg */
 function getExtension (path) {
   var ending = String(path).substr(-5)
   var bits = ending.split('.')
   return '.' + bits[1]
 }
-///
-/* ———————————————————————————————————————— getFileSize(page)
 
-// page.path = parent folder
-// page.name = filename
-// together is full pagh */
-
+/** @returns {number} the size of a document in MB, or -1 */
 function getFileSize (page) {
   try {
     var ref = File(CONCATENATEPATH(page.path, page.name))
@@ -513,13 +381,8 @@ function getFileSize (page) {
     return fileSize
   } catch (e) { return -1 }
 }
-///
-/* ———————————————————————————————————————— newFile(folder, name)
 
-    returns file to save into
-
-    https://extendscript.docsforadobe.dev */
-
+/** Creates a file to write to. See https://extendscript.docsforadobe.dev */
 function newFile (folder, name) {
   var f = new File(folder + '/' + name)
 
@@ -530,13 +393,8 @@ function newFile (folder, name) {
 
   return f
 }
-///
-/* ———————————————————————————————————————— supportedFormat(img)
 
-    exclude all but the most common image formats:
-
-    ai|pdf|jpg|jpeg|png|gif   */
-
+/** @returns {boolean} is the image an ai, pdf, jpg, jpeg, png or gif? */
 function checkSupportedFormat (img) {
   try { var parts = String(img.file).split('.') } catch (e) { return true }
 
@@ -549,69 +407,49 @@ function checkSupportedFormat (img) {
 
   return true
 }
-///
-/* ———————————————————————————————————————— saveLayerStates(obj, stateArray)
 
-    recursive function to save layer state, including
-    locked, visible and name (for debugging) */
-
+/** Notes which layers are visible and locked, then shows and unlocks them all. */
 function saveLayerStates (obj, stateArray) {
   var len = obj.layers.length
-  // alert('treating "'+obj.name +'"\n'+ len +' layers to be treated')
 
   for (var x = 0; x < len; x++) {
     var layer = obj.layers[x]
-    //  alert(x + ': adding layer "'+layer.name +'"')
 
     var thisData = [layer.visible, layer.locked, layer.name]
     stateArray.push(thisData)
-    //  alert('layer: '+layer.name+'\nvisible: '+layer.visible+' • locked: '+layer.locked)
     layer.visible = true
     layer.locked = false
 
     if (layer.layers.length > 0) {
-      //    alert('"' + layer.name +'" has sublayers')
       stateArray = stateArray.concat(saveLayerStates(layer, stateArray))
     }
   }
   return stateArray
 }
-/// */
-/* ———————————————————————————————————————— restoreLayerStates(obj, stateArray) */
 
+/** Puts the layers back as they were. */
 function restoreLayerStates (obj, stateArray) {
-// alert('treating "'+obj.name +'"')
   var len = obj.layers.length
-  // alert(len +' layers to be treated')
 
   for (var x = len - 1; x > -1; x--) {
     var layer = obj.layers[x]
 
     if (layer.layers.length > 0) {
-      //    alert('"' + layer.name +'" has sublayers')
       stateArray = restoreLayerStates(layer, stateArray)
     }
 
-    //  alert(x + ': restoring layer "'+layer.name +'"')
     var thisData = stateArray.pop()
-    //  alert('layer: '+thisData[2]+'\nvisible: '+thisData[0]+' • locked: '+thisData[1])
     layer.visible = thisData[0]
     layer.locked = thisData[1]
   }
   return stateArray
 }
-///
-/* ———————————————————————————————————————— saveItemStates(obj, itemArray)
 
-    saves locked & hidden status for every item
-    excluding layers, which are saved separately */
-
+/** Notes which objects are hidden and locked, then shows and unlocks them all. */
 function saveItemStates (obj, itemArray) {
   var len = obj.pageItems.length
 
   for (var x = 0; x < len; x++) {
-    //  if (x==0) DUMPKEYS(obj.pageItems[x])
-
     var pageItem = obj.pageItems[x]
 
     var tempName = pageItem.typename + ' (' + pageItem.name + ') ' + pageItem.uuid
@@ -619,16 +457,13 @@ function saveItemStates (obj, itemArray) {
     var thisData = [pageItem.hidden, pageItem.locked, tempName]
     itemArray.push(thisData)
 
-    //  alert(x + ' saving item: '+tempName+'\nhidden: '+pageItem.hidden+' • locked: '+pageItem.locked)
-
     pageItem.hidden = false
     pageItem.locked = false
   }
   return itemArray
 }
-/// */
-/* ———————————————————————————————————————— restoreItemStates(obj, stateArray) */
 
+/** Puts the objects back as they were. */
 function restoreItemStates (obj, stateArray) {
   var len = obj.pageItems.length
 
@@ -639,18 +474,13 @@ function restoreItemStates (obj, stateArray) {
 
     var thisData = stateArray.pop()
 
-    //  alert(x + ' restoring item: '+thisData[2]+'\nhidden: '+thisData[0]+' • locked: '+thisData[1])
-
     pageItem.hidden = thisData[0]
     pageItem.locked = thisData[1]
   }
   return stateArray
 }
-///
-/* ———————————————————————————————————————— filenameFromPath(originalImage.file)
 
-    returns last part of path = image filename */
-
+/** @returns {string} the last part of a path */
 function filenameFromPath (str) {
   if (str.indexOf('/') < 0) return '<image>'
 
@@ -658,6 +488,3 @@ function filenameFromPath (str) {
   var res = parts[parts.length - 1]
   return decodeURI(res)
 }
-///
-
-// :::::::::::::::::::::::::::::::::::::::: fin

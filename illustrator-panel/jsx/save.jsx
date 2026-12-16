@@ -1,24 +1,12 @@
-// @target illustrator
+//@target illustrator
 
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: save.js / save.jsx
-
-/* ———————————————————————————————————————— notes
-
-    if errors or warnings:
-    provides an alert and returns ''
-
-    otherwise returns a localized success message */
-///
-
-// :::::::::::::::::::::::::::::::::::::::: main
-
-/* ———————————————————————————————————————— savePages(saveAll) */
-
+/**
+ * Exports the pages as SVG, then saves them.
+ *
+ * @param {boolean} saveAll every open page, or only the one in front
+ * @returns {string} the name of a message for the panel, or '' if an alert was shown
+ */
 function savePages (saveAll) {
-  /* —————————————————————————————————————— initialization */
-
   var d = new Date()
   var startMs = d.getTime() // elapsed time for user
   var filesSaved = 0 // # of files saved, for user
@@ -27,8 +15,6 @@ function savePages (saveAll) {
 
   var docsOpen = app.documents.length // number of open documents
   var activeDocState = app.activeDocument // active document, to restore state
-  ///
-  /* —————————————————————————————————————— ▼▲ treat each document */
 
   for (var index = 0; index < docsOpen; index++) {
     app.activeDocument = app.documents[index]
@@ -38,12 +24,16 @@ function savePages (saveAll) {
     var doc = app.activeDocument
     var originalPath = getDocPath(doc)
 
-    // ————————————————————————————————————  export SVG then save as */
+    // export SVG then save as
 
     prepareLayers(doc) // unlock & make visible all layers, delete template layers
 
     if (isValid(doc)) {
-      if (doc.artboards.length == 1) { if (exportSvgFile(doc)) filesSaved += 1 } else { if (exportSvgFiles(doc)) filesSaved += 1 }
+      if (doc.artboards.length == 1) {
+        if (exportSvgFile(doc)) filesSaved += 1
+      } else {
+        if (exportSvgFiles(doc)) filesSaved += 1
+      }
 
       app.undo()
       var aiFile = new File(originalPath)
@@ -52,105 +42,69 @@ function savePages (saveAll) {
 
     if (!saveAll) break
   }
-  ///
-  /* —————————————————————————————————————— restore state */
+
+  // restore state
 
   app.activeDocument = activeDocState
 
-  ///
-  /* —————————————————————————————————————— alert if problems */
+  // alert if problems
 
   if (ERRORS.length > 0 || WARNINGS.length > 0) {
     issueListAlert(filesSaved, startMs)
     return ''
   }
-  ///
 
-  // must be in locale/messages.properties WRONG BECAUSE IF IT'S ONE WEB PAGE & SEVERAL NON & HE CLICKED SAVE ALL
+  // these are the names of messages in locale/messages.properties
   if (filesSaved > 1) return 'pagesSaved'
   else if (filesSaved == 1) return 'pageSaved'
   else return 'noPagesSaved'
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: complex functions
-
-/* ———————————————————————————————————————— exportSvgFile(doc)
-
-  - removes any existing files that would provoke a confirmation dialog
-  - deletes non-printing layers
-  - saves in SYNC/Svija/SVG Files
-  - restores the non-printing layers
-  - resets the locked/visible status of non-printing layers
-
-  - if artboardName is given, use it as extension & save normally
-  - else save using artboards */
-
+/** Exports a page that has a single artboard. */
 function exportSvgFile (doc) {
-  // —————————————————————————————————————— variables */
-
   var svgFolder = getFolderPath(doc) // string
   var svgFilePath = CONCATENATEPATH(svgFolder, makeSvgName(doc, 0))
   var svgFile = File(svgFilePath)
   var svgOpts = svgOptions(doc)
 
-  // —————————————————————————————————————— preparation */
-
   if (svgFile.exists) svgFile.remove() // tested OK
 
-  // —————————————————————————————————————— save SVG */
+  // save SVG
 
-  // prepareLayers(doc) // unlock & make visible all layers, delete template layers ———————————————————————————————————————————
   addViewboxReference()
 
   doc.exportFile(svgFile, ExportType.WOSVG, svgOpts)
   repairViewbox(doc, svgFile)
 
-  // —————————————————————————————————————— restore state */
-
-  // app.undo() // undoes all changes from this script in one step—————————————————————————————————————————————————————————————
-
   return true
 }
-///
-/* ———————————————————————————————————————— exportSvgFiles(doc) */
 
+/** Exports a page that has several artboards, as one SVG for each. */
 function exportSvgFiles (doc) {
-  // —————————————————————————————————————— variables */
-
   var svgFolder = getFolderPath(doc) // string
   var artboardIndex = doc.artboards.getActiveArtboardIndex()
   var svgOpts = svgOptions(doc)
 
-  // —————————————————————————————————————— delete existing SVGs */
+  // delete existing SVGs
 
   for (var x = 0; x < doc.artboards.length; x++) {
     var path = CONCATENATEPATH(svgFolder, makeSvgName(doc, x))
-    // alert(svgFolder+'\n'+makeSvgName(doc, x)+'\n'+path)
     var svgFile = File(path)
     if (svgFile.exists) svgFile.remove()
   }
 
-  // —————————————————————————————————————— export SVG files */
+  // export SVG files
 
-  // prepareLayers(doc) // unlock & make visible all layers, delete template layers———————————————————————————————————————————
   doc.exportFile(Folder(svgFolder), ExportType.WOSVG, svgOpts)
 
-  // —————————————————————————————————————— restore state */
+  // restore state
 
-  // app.undo() ——————————————————————————————————————————————————————————————————————————————————————————————————————————————
   doc.artboards.setActiveArtboardIndex(artboardIndex)
 
   return true
 }
-///
-/* ———————————————————————————————————————— issueListAlert(fileSizes)
 
-    alert with:
-    - elapsed time
-    - errors (files not saved)
-    - warnings (files saved) */
-
+/** Shows the errors (files not saved) and the warnings (files saved). */
 function issueListAlert (count, startMs) {
   var d = new Date()
   var ms = d.getTime() - startMs
@@ -180,13 +134,14 @@ function issueListAlert (count, startMs) {
   alert(title + body)
   return true
 }
-///
-/* ———————————————————————————————————————— replaceViewboxCoords(svgSource, viewBox) */
 
-// <rect id="COORDS00" class="cls-1" x="63" y="50.431" width="100" height="100"/>
-
-// if there is nothing above or to the left, there will be no x or y coords */
-
+/**
+ * Corrects the viewBox with the position of the COORDS00 rectangle:
+ *
+ * <rect id="COORDS00" class="cls-1" x="63" y="50.431" width="100" height="100"/>
+ *
+ * There's no x or y if nothing is above the artboard or to its left.
+ */
 function replaceViewboxCoords (svgSource, viewBox) {
   // get x & y offset
 
@@ -219,9 +174,8 @@ function replaceViewboxCoords (svgSource, viewBox) {
 
   return svgSource
 }
-///
-/* ———————————————————————————————————————— repairViewbox() */
 
+/** Rewrites the viewBox of an exported file, so that it matches the artboard. */
 function repairViewbox (doc, svgFile) {
   var viewBox = artboardDimensions(doc, 0)
 
@@ -231,8 +185,6 @@ function repairViewbox (doc, svgFile) {
     tries -= 1
 
   if (tries == 0) return false
-
-  // alert(tries) // 9186 test OK
 
   var svgSource = svgFile.read()
   svgSource = replaceViewboxCoords(svgSource, viewBox)
@@ -244,23 +196,8 @@ function repairViewbox (doc, svgFile) {
 
   return true
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: validity functions
-
-/* ———————————————————————————————————————— isValid(doc) VALIDATED
-
-    three possible results:
-    • everything's fine                 return true
-    • warning message, proceed anyway   return true
-    • error message, skip this file     return false
-
-    ERRORS = []                   // error messages for user
-    WARNINGS = []                   // warnings for user
-
-    errors:
-    • file was not yet saved, user refuses to save */
-
+/** Adds a warning for each problem found. The page is saved anyway. */
 function isValid (doc) {
   var err
 
@@ -282,12 +219,8 @@ function isValid (doc) {
 
   return true
 }
-///
-/* ———————————————————————————————————————— isAi(doc)
 
-    just checks if file is a .ai and not a PDF
-    or SVG or whatever */
-
+/** @returns {string} an error if the file isn't a .ai, or '' */
 function isAi (doc) {
   var fileExt = doc.name.slice(-3)
 
@@ -296,14 +229,8 @@ function isAi (doc) {
 
   return ''
 }
-///
-/* ———————————————————————————————————————— hasFolders(sourceDoc) VERIFIED
 
-    checks for a SYNC folder first
-    checks for an SVG Files folder second
-
-    returns '' or error message */
-
+/** @returns {string} an error if the SYNC or SVG Files folder is missing, or '' */
 function hasFolders (doc) {
   if (SYNCPATH == '')
     return doc.name + ' is not inside a "SYNC" folder'
@@ -313,11 +240,8 @@ function hasFolders (doc) {
 
   return ''
 }
-///
-/* ———————————————————————————————————————— linksFolderExists(sourceDoc) VERIFIED
 
-    tests for existence of /Links folder */
-
+/** @returns {string} a warning if the page has no Links folder, or '' */
 function linksFolderExists (doc) {
   var path = getLinksPath(doc)
   if (!Folder(path).exists)
@@ -325,36 +249,24 @@ function linksFolderExists (doc) {
 
   return ''
 }
-///
-/* ———————————————————————————————————————— nonNativeItems(sourceDoc)
 
-    has file been saved at least once?
-    returns '' or error message */
-
+/** @returns {string} a warning if the page contains non-native items, or '' */
 function nonNativeItems (doc) {
   if (doc.nonNativeItems.length > 0)
     return doc.name + ' ' + TRANSLATE[LC].hasNonNative
 
   return ''
 }
-///
-/* ———————————————————————————————————————— embeddedImages(sourceDoc)
 
-    has file been saved at least once?
-    returns '' or error message */
-
+/** @returns {string} a warning if the page contains embedded images, or '' */
 function embeddedImages (doc) {
   if (doc.rasterItems.length > 0)
     return doc.name + ' ' + TRANSLATE[LC].containsEmbedded
 
   return ''
 }
-///
-/* ———————————————————————————————————————— externalImages(sourceDoc)
 
-    has file been saved at least once?
-    returns '' or error message */
-
+/** @returns {string} a warning if an image isn't in the Links folder, or '' */
 function externalImages (doc) {
   if (doc.placedItems.length == 0) return ''
 
@@ -387,14 +299,8 @@ function externalImages (doc) {
 
   return ''
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: other functions
-
-/* ———————————————————————————————————————— svgOptions(doc)
-
-  sets options for SVG file */
-
+/** The settings for exporting an SVG. */
 function svgOptions (doc) {
   var options = new ExportOptionsWebOptimizedSVG()
 
@@ -409,20 +315,14 @@ function svgOptions (doc) {
   options.svgMinify = false // should use in future
   options.svgResponsive = true
 
-  // options.fontType              = SVGFontType.OUTLINEFONT
-
   if (doc.artboards.length == 1)
     options.saveMultipleArtboards = false // Preserves all artwork outside active artboard
 
   return options
 }
-///
-/* ———————————————————————————————————————— aiSaveOptions() */
 
+/** The settings for saving the Illustrator file: the fastest ones. */
 function aiSaveOptions () {
-// options.compatibility = Compatibility['ILLUSTRATOR0' ] // user's version
-  // options.compatibility = Compatibility['ILLUSTRATOR17'] // CC Legacy
-
   var options = new IllustratorSaveOptions()
 
   options.pdfCompatible = false // much faster
@@ -430,12 +330,8 @@ function aiSaveOptions () {
 
   return options
 }
-///
-/* ———————————————————————————————————————— addViewboxReference(obj)
 
-    create rectangle at 0,0 coords to be able to
-    reset the artboard */
-
+/** Draws an invisible rectangle at 0,0, used to find the artboard in the exported SVG. */
 function addViewboxReference () {
   var doc = app.activeDocument
 
@@ -462,28 +358,21 @@ function addViewboxReference () {
 
   return
 }
-///
-/* ———————————————————————————————————————— dontSave(err)
 
-    permits deleting braces in function isValid */
-
+/** Adds an error. */
 function dontSave (err) {
   ERRORS.push(err)
   return false
 }
-///
-/* ———————————————————————————————————————— getLinksPath(doc)
 
-    returns path of links folder */
-
+/** @returns {string} the path of the Links folder */
 function getLinksPath (doc) {
   var path = doc.path.fsName
 
   return CONCATENATEPATH(path, 'Links')
 }
-///
-/* ———————————————————————————————————————— artboardDimensions(doc, 0) */
 
+/** @returns {string} the width and height of an artboard, as "1200 800" */
 function artboardDimensions (doc, artboardNumber) {
   var ab = doc.artboards[artboardNumber].artboardRect // left, top, right, bottom
 
@@ -492,35 +381,22 @@ function artboardDimensions (doc, artboardNumber) {
 
   return w + ' ' + l
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: moved from utilities.jsx
-
-/* ———————————————————————————————————————— getDocPath(doc)
-
-    returns full path of doc */
-
+/** @returns {string} the full path of the document */
 function getDocPath (doc) {
   if (ISMAC) return doc.path.fsName + '/' + doc.name
   else return doc.path.fsName + '\\' + doc.name
 }
-///
-/* ———————————————————————————————————————— getFolderPath(doc)
 
-    returns SVG folder path from SYNC folder */
-
+/** @returns {string} the path of the folder for exported SVGs, or '' */
 function getFolderPath (doc) {
   if (SYNCPATH == '') return ''
 
   if (ISMAC) return SYNCPATH + '/SYSTEM/SVG Files'
   else return SYNCPATH + '\\SYSTEM\\SVG Files'
 }
-///
-/* ———————————————————————————————————————— makeMB(x)
 
-    givent a number of bytes, returns a value
-    in KB or MB for human consumption */
-
+/** @returns {string} a number of bytes in KB or MB */
 function makeMB (x) {
   var ext = ' MB'
   var div = 1000
@@ -533,26 +409,22 @@ function makeMB (x) {
   x = Math.round(x / div / 1000 * 100) / 100
   return x + ext
 }
-///
-/* ———————————————————————————————————————— makeSvgName(doc, artboardNumber)
 
-    creates SVG filename from doc & artboard n° */
-
+/** @returns {string} the name of an exported file, such as contact_mb.svg */
 function makeSvgName (doc, artboardNumber) {
   var name = doc.name.slice(0, -3) // remove .ai
   var artboardName = doc.artboards[artboardNumber].name
   return name + '_' + artboardName + '.svg'
 }
-///
-/* ———————————————————————————————————————— prepareLayers(obj)
 
-    recursive function to delete any nonprinting layers
-    while storing their locked/visible state */
-
-// need to make at least one change or app.undo() will undo user change after script runs
-
+/**
+ * Unlocks all the layers, and deletes the ones that don't print.
+ *
+ * The changes are cancelled by app.undo(), so there has to be at least one:
+ * otherwise, it would cancel the user's last change.
+ */
 function prepareLayers (obj) {
-  // —————————————————————————————————————— ensure that there will be at least one action to undo
+  // ensure that there will be at least one action to undo
 
   if (obj.typename == 'Document') {
     obj.layers[0].locked = !obj.layers[0].locked
@@ -565,14 +437,13 @@ function prepareLayers (obj) {
         obj.artboards[x].remove()
   }
 
-  // —————————————————————————————————————— remove/unlock layers
+  // remove/unlock layers
 
   var len = obj.layers.length
 
   for (var x = len - 1; x > -1; x--) {
     var layer = obj.layers[x]
     layer.locked = false
-    //  layer.visible = true
 
     if (!layer.printable) {
       layer.visible = true // can't delete hidden layer
@@ -582,6 +453,3 @@ function prepareLayers (obj) {
   }
   return
 }
-/// */
-
-// :::::::::::::::::::::::::::::::::::::::: fin

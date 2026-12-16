@@ -72,6 +72,8 @@ module.exports = [
   {
     rules: {
       '@stylistic/space-before-function-paren': ['error', 'always'],
+      // //@target is an instruction for Illustrator, not a comment
+      '@stylistic/spaced-comment': ['error', 'always', { line: { markers: ['@target illustrator'] }, block: { balanced: true } }],
       '@stylistic/max-statements-per-line': 'off',
       // "local": a function that looks unused may be called from another file
       'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }],

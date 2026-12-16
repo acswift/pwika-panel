@@ -1,8 +1,4 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: logo.jsx .js
-
-/* ———————————————————————————————————————— manage accent color */
+// the color picked by the user, if any
 
 elapse(6, `on load, localStorage.accentBright=${localStorage.accentBright}, localStorage.accentDim=${localStorage.accentDim}`)
 
@@ -15,11 +11,6 @@ if (typeof localStorage.accentBright == 'undefined') {
   document.documentElement.style.setProperty('--accentDim', localStorage.accentDim)
   STYLE = getComputedStyle(document.body)
 }
-///
-
-// :::::::::::::::::::::::::::::::::::::::: logo & bar size
-
-/* ———————————————————————————————————————— sumpn */
 
 var objID = 'logoContainer'
 var objWidth = TRANSLATE.pwikaLogoWidth
@@ -30,17 +21,10 @@ if (obj === null) LERT(objID + ' is null')
 obj.style.display = 'inline-flex'
 obj.style.width = objWidth + 'px'
 
-///
-
-// :::::::::::::::::::::::::::::::::::::::: setInterval online status
-
-/* ———————————————————————————————————————— online status color
-
-    colored if online, red bar if offline */
-
 onlineStatus()
 var pwikaLogoInterval = setInterval(onlineStatus, INTMS)
 
+/** Draws the logo in color when online, and with a red bar when offline. */
 function onlineStatus () {
   if (navigator.onLine === true) {
     logoArt.style.fill = 'var(--accentBright)'
@@ -50,24 +34,16 @@ function onlineStatus () {
     wifiOff.style.fill = '#f00f'
   }
 }
-///
 
-// :::::::::::::::::::::::::::::::::::::::: user changes color
-
-/* ———————————————————————————————————————— CEP.evalScript('pwikaLogo()')
-
-    user clicks logo to change color */
+// clicking the logo changes its color
 
 pwikaLogo.addEventListener('mouseup', (evn) => {
   elapse(67, 'logo clicked')
   if (navigator.onLine === true)
     CEP.evalScript('pwikaLogo()', pwikaLogoCallback)
 })
-///
-/* ———————————————————————————————————————— pwikaLogoCallback(arg)
 
-    */
-
+/** Receives the color picked by the user, as "red:green:blue". */
 function pwikaLogoCallback (arg) {
   elapse(73, 'pwikaLogoCallback returned ' + arg)
   var parts = arg.split(':')
@@ -89,14 +65,8 @@ function pwikaLogoCallback (arg) {
   localStorage.accentBright = hslString
   SETDIMACCENT()
 }
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: utilities */
-
-/* ———————————————————————————————————————— rgbToHsl(r, g, b)
-
-    https://www.30secondsofcode.org/js/s/rgb-to-hsl/  */
-
+/** See https://www.30secondsofcode.org/js/s/rgb-to-hsl/ */
 function rgbToHsl (r, g, b) {
   r /= 255
   g /= 255
@@ -116,6 +86,3 @@ function rgbToHsl (r, g, b) {
     (100 * (2 * l - s)) / 2
   ]
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

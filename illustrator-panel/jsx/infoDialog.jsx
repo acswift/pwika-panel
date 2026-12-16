@@ -1,25 +1,9 @@
-// @target illustrator
+//@target illustrator
 
-/* vim: set foldmethod=marker fmr=/*\—,///: */
+// ScriptUI's manual is "2019 Beginning ScriptUI.pdf". Each element is in a group,
+// because only groups can have margins and spacing.
 
-// :::::::::::::::::::::::::::::::::::::::: infoDialog.css .js .jsx
-
-// switch version & website name
-
-/* ———————————————————————————————————————— notes
-
-    2019 Beginning ScriptUI.pdf
-    2022 Javascript Tools Guide CC (UI).pdf
-
-    each element is in a group because only
-    groups can have margins & spacing
-
-    page 106 default & cancel elements */
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: load colors */
-
-/* —— must be outside of function to be accessible with this['varname'] */
+// declared here to be accessible with this['colorWindow' + INTERFACE]
 
 var colorWindow0
 var colorUrl0
@@ -36,12 +20,14 @@ var colorText2
 var colorWindow3
 var colorUrl3
 var colorText3
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: program */
-
+/**
+ * Shows the info screen.
+ *
+ * @returns {string} 'true' if the user clicked OK
+ */
 function infoDialog (extensionPath) {
-  /* ———————————————————— image scaling function */
+  // image scaling function
 
   Image.prototype.onDraw = function () {
     // 2019 Beginning ScriptUI.pdf, p. 63
@@ -56,16 +42,12 @@ function infoDialog (extensionPath) {
     var imageSize = this.image.size
     imageSize = [scale * imageSize[0], scale * imageSize[1]]
 
-    //  // center
-    //  var dialogSize = this.size
-    //  var xy = [ (dialogSize[0]-imageSize[0])/2, (dialogSize[1]-imageSize[1])/2 ]
-
     var xy = [0, 0]
 
     this.graphics.drawImage(this.image, xy[0], xy[1], imageSize[0], imageSize[1])
   }
-  ///
-  /* ———————————————————— color defs */
+
+  // color defs
 
   colorWindow0 = panelBg0
   colorUrl0 = checkedBox0
@@ -86,11 +68,8 @@ function infoDialog (extensionPath) {
   var colorWindow = this['colorWindow' + INTERFACE]
   var colorUrl = this['colorUrl' + INTERFACE]
   var colorText = this['colorText' + INTERFACE]
-  ///
 
-  // :::::::::::::::::::: create panel
-
-  /* ———————————————————— create panel */
+  // create panel
 
   var dialogHeight = 250
 
@@ -106,18 +85,15 @@ function infoDialog (extensionPath) {
 
   var panelBGcolor = panel.graphics.newBrush(panel.graphics.BrushType.SOLID_COLOR, colorWindow, 1)
   panel.graphics.backgroundColor = panelBGcolor
-  ///
 
-  // :::::::::::::::::::: two content blocks
-
-  /* ———————————————————— left: splash image */
+  // left: splash image
 
   var imgPath = extensionPath + '/png/vecteezy-374998.png'
   var splash = panel.add ('image', undefined, File (imgPath))
   splash.size = [90, 222] // does not affect image size; affects panel size
+
   // if I use a smaller size, things can be drawn on top of image
-  ///
-  /* ———————————————————— right: content group */
+  // right: content group
 
   var content = panel.add ('group')
 
@@ -127,14 +103,7 @@ function infoDialog (extensionPath) {
   content.preferredSize = [357, 222]
   content.margins = [0, 0, 0, 0] // left top right bottom
 
-  // var testBg = content.graphics.newBrush(content.graphics.BrushType.SOLID_COLOR, [0.5, 0, 0.5], 1)
-  // content.graphics.backgroundColor = testBg
-
-  ///
-
-  // :::::::::::::::::::: right-side sub blocks
-
-  /* ———————————————————— site url */
+  // site url
 
   var siteUrl = content.add('group')
   siteUrl.margins = [0, 9, 13, 0] // left top right bottom
@@ -146,11 +115,7 @@ function infoDialog (extensionPath) {
   var siteUrlTxtColor = siteUrlTxt.graphics.newPen(siteUrlTxt.graphics.PenType.SOLID_COLOR, colorUrl, 1)
   siteUrlTxt.graphics.foregroundColor = siteUrlTxtColor
 
-  // var testBg2 = siteUrl.graphics.newBrush(siteUrl.graphics.BrushType.SOLID_COLOR, [0.5, 0.5, 0], 1)
-  // siteUrl.graphics.backgroundColor = testBg2
-
-  ///
-  /* ———————————————————— logo */
+  // logo
 
   var logo = content.add('group')
   logo.margins = [52, 35, 0, 0] // left top right bottom
@@ -160,11 +125,7 @@ function infoDialog (extensionPath) {
   var logoImg = logo.add ('image', undefined, File (imgPath))
   logoImg.size = [230, 69]
 
-  // var testBg3 = logo.graphics.newBrush(logo.graphics.BrushType.SOLID_COLOR, [0, 0.5, 0.5], 1)
-  // logo.graphics.backgroundColor = testBg3
-
-  ///
-  /* ———————————————————— paragraph */
+  // paragraph
 
   // separate lines because only single lines can be centered
 
@@ -187,14 +148,11 @@ function infoDialog (extensionPath) {
   paraLine1.graphics.foregroundColor = paraTxtColor
   paraLine2.graphics.foregroundColor = paraTxtColor
 
-  // var testBg4 = para.graphics.newBrush(para.graphics.BrushType.SOLID_COLOR, [0, 0.5, 0], 1)
-  // para.graphics.backgroundColor = testBg4
-
-  ///
-  /* ———————————————————— OK button */
+  // OK button
 
   // var buttons = content.add('group', [0,0,310, 38])
   var buttons = content.add('group')
+
   // buttons.preferredSize = [357, 10]      // window will be 250px
 
   buttons.margins = [131, 17, 0, 0] // left top right bottom
@@ -204,14 +162,8 @@ function infoDialog (extensionPath) {
   var applyButton = buttons.add ('button', undefined, 'OK')
   applyButton.preferredSize = [70, 20]
 
-  // var testBg5 = buttons.graphics.newBrush(buttons.graphics.BrushType.SOLID_COLOR, [0.5, 0.5, 0], 1)
-  // buttons.graphics.backgroundColor = testBg5
-  ///
-
   panel.defaultElement = applyButton
 
   if (panel.show() == 1) return 'true' // clicked apply
   else return 'false' // clicked cancel
 }
-
-// :::::::::::::::::::::::::::::::::::::::: fin

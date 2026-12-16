@@ -1,12 +1,8 @@
-// @target illustrator
-
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: VARIABLES.jsx
+//@target illustrator
 
 app.preferences.setBooleanPreference('ShowExternalJSXWarning', true)
 
-// used by save.jsx & checkAndRepair.jsx
+// used by save.jsx and check.jsx
 
 var STARTMS // integer            ms at start of task
 
@@ -17,5 +13,3 @@ var WARNINGS // array of strings   warnings, for user
 var IMAGESMODIFIED // array of arrays [name, boolean warning/error, message]
 var IMAGESFIXED // array of arrays [name, boolean warning/error, message]
 var IMAGESFAILED // array of arrays [name, boolean warning/error, message]
-
-// :::::::::::::::::::::::::::::::::::::::: fin

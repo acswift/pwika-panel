@@ -1,8 +1,4 @@
-// @target illustrator
-
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/* :::::::::::::::::::::::::::::::::::::::: locale.jsx */
+//@target illustrator
 
 var TRANSLATE = {
   en: {
@@ -88,5 +84,3 @@ var TRANSLATE = {
     noComma: '———'
   }
 }
-
-// :::::::::::::::::::::::::::::::::::::::: fin

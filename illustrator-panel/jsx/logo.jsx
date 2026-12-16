@@ -1,13 +1,10 @@
-// @target illustrator
+//@target illustrator
 
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: logo.jsx .js
-
-/* ———————————————————————————————————————— pwikaLogo()
-
-    returns hex color */
-
+/**
+ * Shows the color picker.
+ *
+ * @returns {string} the color, as "red:green:blue"
+ */
 function pwikaLogo () {
   var color = $.colorPicker()
 
@@ -17,6 +14,3 @@ function pwikaLogo () {
 
   return r + ':' + g + ':' + b
 }
-///
-
-// :::::::::::::::::::::::::::::::::::::::: fin

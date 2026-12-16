@@ -1,50 +1,21 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/* :::::::::::::::::::::::::::::::::::::::: panelManager.js */
-
-// background-color:var(--panelBg);
-
-/* ———————————————————————————————————————— notes
-
-    https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_10.x/Documentation/CEP%2010.0%20HTML%20Extension%20Cookbook.md
-
-    manages size, color & content
-
-    the panel has three states:
-
-    - less
-    - more
-    - closed */
-///
-
-/* ———————————————————————————————————————— startup & addListener */
+// Manages the panel's size, colors and contents.
+//
+// CEP is documented at
+// https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_10.x/Documentation/CEP%2010.0%20HTML%20Extension%20Cookbook.md
 
 var panelContentInterval = setInterval(setPanelContent, INTMS)
 
 setPanelColor()
 CEP.addEventListener(CSInterface.THEME_COLOR_CHANGED_EVENT, setPanelColor)
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: interrupt functions */
-
-/* ———————————————————————————————————————— setPanelContent()
-
-    three possibilities :
-    - closed view
-    - less view
-    - more view */
-
+/** Shows one of the panel's three states: closed, less or more. */
 function setPanelContent () {
-// elapse(40, `ISPAGE=${ISPAGE}`)
-
   document.body.style.backgroundImage = 'none'
 
   if (!ISPAGE) {
     showClosed()
     return
   }
-  // elapse(46, `typeof=${typeof localStorage.more}`)
-  // elapse(46, `value=${localStorage.more}`)
 
   if (typeof localStorage.more == 'undefined')
     showLess()
@@ -53,14 +24,12 @@ function setPanelContent () {
   else
     showMore()
 }
-///
-/* ———————————————————————————————————————— setPanelColor()
 
-  https://fenomas.com/2014/09/cep-5-events-en/
-
-  changes body ID to correspond to AI user interface
-  the body ID is keyed to CSS color definitions */
-
+/**
+ * Follows the theme of Illustrator: the id of <body> chooses the colors in the CSS.
+ *
+ * See https://fenomas.com/2014/09/cep-5-events-en/
+ */
 function setPanelColor () {
   var hostEnv = window.__adobe_cep__.getHostEnvironment()
   var skinInfo = JSON.parse(hostEnv).appSkinInfo
@@ -78,14 +47,8 @@ function setPanelColor () {
 
   SETDIMACCENT() // because dark accent depends on panel background
 }
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: functions */
-
-/* ———————————————————————————————————————— showMore()
-
-    also used in more.js */
-
+/** Shows all the buttons. Also used in moreLess.js. */
 function showMore () {
   closedDiv.style.display = 'none'
   linkMore.style.display = 'none'
@@ -98,11 +61,8 @@ function showMore () {
   setPanelSize('bottomDiv')
   localStorage.more = 'true'
 }
-///
-/* ———————————————————————————————————————— showLess()
 
-    also used in more.js */
-
+/** Shows the main buttons. Also used in moreLess.js. */
 function showLess () {
   closedDiv.style.display = 'none'
   moreDiv.style.display = 'none'
@@ -115,11 +75,8 @@ function showLess () {
   setPanelSize('bottomDiv')
   localStorage.more = 'false'
 }
-///
-/* ———————————————————————————————————————— showClosed()
 
-    */
-
+/** Shows the three buttons used when the document isn't a Pwika page. */
 function showClosed () {
   moreDiv.style.display = 'none'
   mainDiv.style.display = 'none'
@@ -129,14 +86,10 @@ function showClosed () {
 
   setPanelSize('closedDiv')
 }
-///
-/* ———————————————————————————————————————— setPanelSize(referenceObj)
 
-    sets bottom edge of panel to match bottom edge
-    of supplied object */
+let DANGER = false // is the panel docked to a much wider one?
 
-let DANGER = false // panel is docked to much larger panel
-
+/** Lines up the bottom of the panel with the bottom of this object. */
 function setPanelSize (referenceObj) {
   let referenceObject = document.getElementById(referenceObj)
 
@@ -162,8 +115,6 @@ function setPanelSize (referenceObj) {
 
   CEP.resizeContent(Math.round(w), Math.round(h) - 1)
 
-  // elapse(170, w+': '+mainDiv.getBoundingClientRect().right)
-
   // window went from extra wide to normal; on macOS this causes interface distortion
   if (ISMAC && window.innerWidth == Math.round(w) && DANGER == true)
     location.reload()
@@ -171,15 +122,9 @@ function setPanelSize (referenceObj) {
   if (window.innerWidth > Math.round(w)) DANGER = true
   else DANGER = false
 }
-///
-/* ———————————————————————————————————————— getInterface()
 
-  https://fenomas.com/2014/09/cep-5-events-en/
-
-  changes body ID to correspond to AI user interface
-  the body ID is keyed to CSS color definitions */
-
-function getInterface () { // did have (event) as arg
+/** @returns {number} the theme of Illustrator, from 0 (dark) to 3 (light) */
+function getInterface () {
   var hostEnv = window.__adobe_cep__.getHostEnvironment()
   var skinInfo = JSON.parse(hostEnv).appSkinInfo
   var color = skinInfo.panelBackgroundColor.color
@@ -191,15 +136,3 @@ function getInterface () { // did have (event) as arg
     default: return 1
   }
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */
-
-/*
-
-I need to check if the width changes from something to 240
-so I need to keep a record of the current width
-
-fixSquash will check: if (oldWidth > 240 and newWidth==240) location.reload()
-
-*/

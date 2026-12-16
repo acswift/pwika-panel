@@ -1,10 +1,4 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: reopen.js / reopen.jsx
-
 {
-  /* —————————————————————————————————————— button config */
-
   let objLabel = TRANSLATE.closedReopenButton
   let objWidth = TRANSLATE.closedReopenButtonWidth
   let objID = 'buttC3'
@@ -15,10 +9,6 @@
   obj.value = objLabel
   obj.style.width = objWidth + 'px'
   obj.style.display = 'inline'
-  ///
-  /* —————————————————————————————————————— listener function
-
-    opens file based on localStorage lastPath */
 
   obj.addEventListener('mouseup', (evn) => {
     if (LASTPATH == '') {
@@ -30,7 +20,4 @@
     let cmd = `app.open(File(LASTPATH))`
     CEP.evalScript(cmd)
   })
-  ///
 }
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

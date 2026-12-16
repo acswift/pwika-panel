@@ -1,31 +1,15 @@
-// @target illustrator
-
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/* :::::::::::::::::::::::::::::::::::::::: projectManager.jsx / projectManager.js */
-
-/* ———————————————————————————————————————— notes
-
-    returns:
-
-     ISPAGE   boolean is a Pwika site
-    syncPath   path to sync folder or ''
-     siteURL   site url or ''
-    lastPath   file path of most recent open page or ''
-
-    also sets global variables used in CEP
-    with the same names, but ALL CAPS */
-///
-/* ———————————————————————————————————————— initialization */
+//@target illustrator
 
 var ISPAGE = false // is current file part of a Pwika project?
 var ISMACALERTED = false // has the user been told that ISMAC is missing?
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: main function */
-
-/* ———————————————————————————————————————— projectManager() */
-
+/**
+ * Says whether the document in front is a Pwika page, and of which site.
+ *
+ * The interface calls it twice a second.
+ *
+ * @returns {string} JSON with isPwika, syncPath, siteURL and lastPath
+ */
 function projectManager () {
   if (app.documents.length == 0) return 'app.documents.length=0'
 
@@ -39,7 +23,7 @@ function projectManager () {
 
   var resArray = []
 
-  // `${variable}` is not supported by CEP
+  // ExtendScript has no template strings
   resArray.push('"isPwika":"' + ISPAGE + '"')
   resArray.push('"syncPath":"' + escapeSlashes(SYNCPATH) + '"')
   resArray.push('"siteURL":"' + SITEURL + '"')
@@ -47,15 +31,8 @@ function projectManager () {
 
   return '{' + resArray.join(',') + '}'
 }
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: functions */
-
-/* ———————————————————————————————————————— getSyncPath()
-
-    returns real path of current SYNC folder
-    if possible or '' */
-
+/** @returns {string} the path of the document's SYNC folder, or '' */
 function getSyncPath () {
   var res = app.activeDocument.path.fsName
 
@@ -66,14 +43,8 @@ function getSyncPath () {
 
   return res
 }
-///
-/* ———————————————————————————————————————— getSiteURL()
 
-    using the frontmost document's location, returns
-    the URL of the website, stored in
-
-    sync/SYSTEM/Synchronization/URL.txt */
-
+/** @returns {string} the site's address, from SYNC/SYSTEM/Synchronization/URL.txt, or '' */
 function getSiteURL () {
   var destPath
 
@@ -98,11 +69,8 @@ function getSiteURL () {
 
   return res
 }
-///
-/* ———————————————————————————————————————— getLastPath()
 
-    returns real path of current document */
-
+/** @returns {string} the path of the document in front */
 function getLastPath () {
   if (typeof ISMAC == 'undefined') {
     if (!ISMACALERTED) {
@@ -121,14 +89,8 @@ function getLastPath () {
 
   return res + app.activeDocument.name
 }
-///
-/* ———————————————————————————————————————— escapeSlashes(arg){
 
-    adds extra \\ so JSON parser will understand */
-
+/** Doubles the backslashes in Windows paths, for JSON. */
 function escapeSlashes (arg) {
   return arg.replace(/\\/g, '\\\\')
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */

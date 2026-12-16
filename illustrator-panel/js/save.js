@@ -1,9 +1,3 @@
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-// :::::::::::::::::::::::::::::::::::::::: save.js / save.jsx
-
-/* ———————————————————————————————————————— configure button */
-
 var objLabel = TRANSLATE.saveButton
 var objWidth = TRANSLATE.saveButtonWidth
 var objID = 'butt43'
@@ -14,10 +8,6 @@ if (obj === null) LERT(objID + ' is null')
 obj.value = objLabel
 obj.style.width = objWidth + 'px'
 obj.style.display = 'inline'
-///
-/* ———————————————————————————————————————— listener function
-
-  opens folder based on localStorage lastPath */
 
 obj.addEventListener('mouseup', (evn) => {
   var alt = evn.altKey
@@ -35,11 +25,6 @@ obj.addEventListener('mouseup', (evn) => {
     CEP.evalScript('savePages(false)', STANDBYCALLBACK)
   }, 200)
 })
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: save all */
-
-/* ———————————————————————————————————————— configure button */
 
 var objLabel = TRANSLATE.saveAllButton
 var objWidth = TRANSLATE.saveAllButtonWidth
@@ -51,27 +36,19 @@ if (obj === null) LERT(objID + ' is null')
 obj.value = objLabel
 obj.style.width = objWidth + 'px'
 obj.style.display = 'inline'
-///
-/* ———————————————————————————————————————— listener function
-
-  opens folder based on localStorage lastPath */
 
 obj.addEventListener('mouseup', (evn) => {
   standbyBanner.innerHTML = TRANSLATE.saving
   standbyDiv.style.display = 'flex'
 
-  // false = don't save all open files
+  // true = save all open files
   setTimeout(() => {
     elapse(25, `calling savePages(true)`)
     CEP.evalScript('savePages(true)', STANDBYCALLBACK)
   }, 200)
 })
-///
 
-/* :::::::::::::::::::::::::::::::::::::::: functions */
-
-/* ———————————————————————————————————————— openSvgFolder() */
-
+/** Shows the folder of exported SVGs, with option-click. */
 function openSvgFolder (alt) {
   if (SYNCPATH == '') return
 
@@ -84,6 +61,3 @@ function openSvgFolder (alt) {
 
   elapse(89, `openSvgFolder returned: ${res}`)
 }
-///
-
-/* :::::::::::::::::::::::::::::::::::::::: fin */
