@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
@@ -52,7 +52,7 @@ pleaseCheckRepair: 'Please run "Check & Repair"',
                mb: "MO",
           seconds: "secondes",
      saveNormally: "Merci d'enregistrer * manuellement.",
-     linksCreated: 'Dossier "Links" creé.',
+     linksCreated: 'Dossier "Links" créé.',
      missingImage: "<image>",
       highlighted: "(surlignée)",
          relinked: "relinkée",
@@ -82,7 +82,7 @@ unsupportedFormat: "est d'un format non pris en charge",
        filesSaved: 'Fichiers enregistrés',
 pleaseCheckRepair: 'Cliquer sur "Vérifier"',
 
- artboardRemoved2: 'plan de travail',
+ artboardRemoved1: 'plan de travail',
  artboardRemoved2: 'supprimé',
 
           noComma: "———"
