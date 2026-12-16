@@ -1,107 +1,92 @@
+/* fallback accent colors */
 
-/* vim: set foldmethod=marker fmr=/*\—,/**\/: */
+:root {
+  /* see js/logo.js */
 
-/*:::::::::::::::::::::::::::::::::::::::: base.css */
-
-/*———————————————————————————————————————— fallback accent colors */
-
-:root { /* see js/logo.js */
-
-  --accentBright :hsl(80 100%  50%);
-  --accentDim    :hsl(80  20%  25%);
+  --accentBright: hsl(80 100% 50%);
+  --accentDim: hsl(80 20% 25%);
 }
-/**/
-/*———————————————————————————————————————— permanent */
 
-*{
-  box-sizing:border-box;
-  overflow:hidden;
+* {
+  box-sizing: border-box;
+  overflow: hidden;
   vertical-align: middle;
 }
 
-html, body{
+html,
+body {
   margin: 0;
   padding: 0;
-  height:100%;
+  height: 100%;
   overflow: hidden;
-  cursor:default;
+  cursor: default;
 }
 
-body{
+body {
   text-align: center;
 }
 
-input:focus{ /* get rid of blue line when focused */
-  outline: none!important;
-  box-shadow: none!important;
+input:focus {
+  /* get rid of blue line when focused */
+  outline: none !important;
+  box-shadow: none !important;
 }
-/**/
 
-/*:::::::::::::::::::::::::::::::::::::::: specific parts */
+/* overall panel */
 
-/*———————————————————————————————————————— overall panel */
-
-body{
+body {
   background-color: var(--panelBg);
   background-image: url(../svg/splash_logo.svg);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  color:#bbb;
+  color: #bbb;
 
-  padding-top:6.5px; /* 1px added no matter what */
+  padding-top: 6.5px; /* 1px added no matter what */
 }
-/**/
-/*———————————————————————————————————————— main */
 
-div#mainDiv{
-  display:none;
+/* main */
+
+div#mainDiv {
+  display: none;
 }
-/**/
-/*———————————————————————————————————————— standby */
 
-div#standbyDiv{
+/* standby */
+
+div#standbyDiv {
   pointer-events: none;
-  position:absolute;
-   left:0   ;    top:0   ;
-  width:100%; height:100%;
-  display:none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
 
   background-color: var(--panelBg);
 
-  /* from chatGPT */
-  justify-content: center;  /* horizontal centering */
-  align-items: center;      /* vertical centering */
+  justify-content: center;
+  align-items: center;
 }
 
-div#standbyBanner{
-  width:100%;
-  margin:0 10px;
-  padding:3px 10px 4px 10px;
+div#standbyBanner {
+  width: 100%;
+  margin: 0 10px;
+  padding: 3px 10px 4px 10px;
 
-  border-style:solid;
-  border-width:1px;
-  border-radius:3px;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 3px;
 
-  background-color:var(--accentDim);
-  border-color:var(--accentBright);
-         color:var(--accentBright);
+  background-color: var(--accentDim);
+  border-color: var(--accentBright);
+  color: var(--accentBright);
 
-  /* font-size:16px; */
-  font-size:12px;
-  font-weight:600;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-/**/
-/*———————————————————————————————————————— news */
+/* news */
 
-    /* <div id="newsBanner">
-    </div> */
-
-div#newsDiv{
-  display:none;
+div#newsDiv {
+  display: none;
 }
-/**/
-
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-

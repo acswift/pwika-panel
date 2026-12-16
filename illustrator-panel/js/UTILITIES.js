@@ -128,13 +128,7 @@ function FETCHLOCAL (file) {
   })
 }
 
-/**
- * colors:
- * background: labelText
- *       text: panelBg
- *
- * CSSVARTOCEP isin colorUtilites.js
- */
+/** Not used any more: the function it calls is gone from jsx/. */
 function ALERTPALETTE (arg) {
   var cmd = 'ALERTPALETTE("' + TRANSLATE[arg] + '")'
   CEP.evalScript(cmd, ALERTPALETTECALLBACK)
@@ -230,7 +224,7 @@ function SETDIMACCENT () {
  * @returns {number[]} [0-360, 0-100, 0-100]
  */
 function STRTOHSLARRAY (str) {
-  str = str.slice(4, -1) // remove hsl( & )
+  str = str.trim().slice(4, -1) // remove hsl( & )
   str = str.replace(/,/g, '') // remove commas
 
   str = str.replace(/\s+/g, ' ').trim()

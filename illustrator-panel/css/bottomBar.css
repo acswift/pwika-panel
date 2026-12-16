@@ -1,49 +1,44 @@
-
-/*:::::::::::::::::::::::::::::::::::::::: bottom bar */
-
-div#bottomDiv{
-  display:none;
-  margin-top:7.5px;
-  padding:0 9px 0 9px;
-  padding-bottom:3px;
-  height:14px;
+div#bottomDiv {
+  display: none;
+  margin-top: 7.5px;
+  padding: 0 9px 0 9px;
+  padding-bottom: 3px;
+  height: 14px;
 }
 
-div#bottomDiv{
+div#bottomDiv {
   user-select: none;
-  height:16px;
-  width:207px;
-  text-align:left;
+  height: 16px;
+  width: 207px;
+  text-align: left;
 
-  border-top-width:1px;
-  border-top-style:solid;
-  border-right-width:1px;
-  border-right-style:solid;
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-right-width: 1px;
+  border-right-style: solid;
 }
 
-div#bottomDiv a{
-  display:none;
-  cursor:pointer;
-  transition:0.3s;
-  color:var(--hamburger);
+div#bottomDiv a {
+  display: none;
+  cursor: pointer;
+  transition: 0.3s;
+  color: var(--hamburger);
 }
 
 /* larger, because the font's + and − are small */
 
-a#linkMore, a#linkLess{
-  font-size:14px;
-  line-height:0; /* keeps the bar the same height */
+a#linkMore,
+a#linkLess {
+  font-size: 14px;
+  line-height: 0; /* keeps the bar the same height */
 }
 
-div#bottomDiv{
-  background-color:var(--panelBgDark);
-  border-top-color:var(--panelBorder);
-  border-right-color:var(--panelBorder);
+div#bottomDiv {
+  background-color: var(--panelBgDark);
+  border-top-color: var(--panelBorder);
+  border-right-color: var(--panelBorder);
 }
 
-div#bottomDiv a:hover{
-  color:var(--labelText);
+div#bottomDiv a:hover {
+  color: var(--labelText);
 }
-
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
