@@ -5,3 +5,4 @@ untracked/*
 .DS*
 "Icon\r"
 *.swp
+node_modules/

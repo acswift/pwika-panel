@@ -2,6 +2,8 @@
 
 # The Pwika Illustrator Panel
 
+[![lint](https://github.com/acswift/pwika-panel/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/acswift/pwika-panel/actions/workflows/lint.yml)
+
 The Illustrator panel is the heart of [Pwika](https://github.com/acswift/pwika). It allows you to build incredible websites in Adobe Illustrator, published to the web almost instantly.
 
 You simply draw a page, click **Save**, and the panel exports an SVG — uploaded immediately to your site.
@@ -65,6 +67,15 @@ Two traps to know about:
 
 - after a syntax error in a `.jsx` file, Illustrator may keep running the last version that worked, without saying so
 - while one of the panel's dialogs is open, such as the info screen, the whole panel is frozen, console included
+
+## Linting
+
+[ESLint](https://eslint.org) checks the code at each push. To run it on your computer, with [Node.js](https://nodejs.org):
+
+```bash
+npm install
+npm run lint
+```
 
 ## What's Inside
 

@@ -1,0 +1,16 @@
+{
+  "name": "pwika-panel",
+  "private": true,
+  "description": "The Illustrator panel of Pwika",
+  "license": "MIT",
+  "author": "Andrew Swift",
+  "repository": "github:acswift/pwika-panel",
+  "scripts": {
+    "lint": "eslint"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
+  }
+}
