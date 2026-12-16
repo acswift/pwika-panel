@@ -63,6 +63,10 @@ Restart Illustrator: the panel is in the menu **Window › Extensions › Pwika*
 
 While the panel is open, its console is at [localhost:8080](http://localhost:8080) in Chrome or Chromium. The port is set in `illustrator-panel/.debug`.
 
+Illustrator's scripts are copied to `localStorage` the first time, to start faster. The small square in the panel's top right corner deletes that copy and reloads the panel: click it after changing a `.jsx` file.
+
+For a release, change two lines in `shell.html`: the version number, so that everyone gets the new scripts, and `DEV = false`, which hides the square. The version is also in `CSXS/manifest.xml`.
+
 Two traps to know about:
 
 - after a syntax error in a `.jsx` file, Illustrator may keep running the last version that worked, without saying so
