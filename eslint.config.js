@@ -1,4 +1,5 @@
 const js = require('@eslint/js')
+const stylistic = require('@stylistic/eslint-plugin')
 const globals = require('globals')
 
 const names = (text, access) => Object.fromEntries(text.trim().split(/\s+/).map(name => [name, access]))
@@ -45,6 +46,16 @@ module.exports = [
 
   js.configs.recommended,
 
+  // StandardJS's layout: two spaces, single quotes, no semicolons
+  stylistic.configs.customize({
+    indent: 2,
+    quotes: 'single',
+    semi: false,
+    braceStyle: '1tbs',
+    commaDangle: 'never',
+    arrowParens: false
+  }),
+
   {
     files: ['eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node }
@@ -60,6 +71,8 @@ module.exports = [
   },
   {
     rules: {
+      '@stylistic/space-before-function-paren': ['error', 'always'],
+      '@stylistic/max-statements-per-line': 'off',
       // "local": a function that looks unused may be called from another file
       'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }],
       'no-empty': ['error', { allowEmptyCatch: true }],
