@@ -470,7 +470,7 @@ function restoreItemStates (obj, stateArray) {
   for (var x = len - 1; x > -1; x--) {
     var pageItem = obj.pageItems[x]
 
-    if (pageItem.name.slice(0, 1) == '▼') continue
+    if (pageItem.name.slice(0, 1) == '▼') continue;
 
     var thisData = stateArray.pop()
 

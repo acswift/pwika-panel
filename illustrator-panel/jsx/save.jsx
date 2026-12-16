@@ -19,7 +19,7 @@ function savePages (saveAll) {
   for (var index = 0; index < docsOpen; index++) {
     app.activeDocument = app.documents[index]
 
-    if (!ISWEBPAGE()) continue
+    if (!ISWEBPAGE()) continue;
 
     var doc = app.activeDocument
     var originalPath = getDocPath(doc)
@@ -116,8 +116,8 @@ function issueListAlert (count, startMs) {
 
   var title
   switch (count) {
-    case 0: title = TRANSLATE[LC].filesNotSaved; break
-    case 1: title = TRANSLATE[LC].fileSaved + ms; break
+    case 0: title = TRANSLATE[LC].filesNotSaved; break;
+    case 1: title = TRANSLATE[LC].fileSaved + ms; break;
     default: title = count + ' ' + TRANSLATE[LC].filesSaved + ms
   }
 

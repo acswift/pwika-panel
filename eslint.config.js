@@ -40,6 +40,27 @@ const scriptNames = {
   ...names('ERRORS REPAIRS WARNINGS IMAGESMODIFIED IMAGESFIXED IMAGESFAILED STARTMS', 'writable')
 }
 
+// ExtendScript doesn't add the semicolon that is missing after "break" and "continue", as the
+// standard says it should: the whole file is refused, and its functions don't exist.
+
+const semicolonAfterJump = {
+  meta: { fixable: 'code', schema: [] },
+  create (context) {
+    const check = (node) => {
+      const last = context.sourceCode.getLastToken(node)
+      const next = context.sourceCode.getTokenAfter(node)
+      if (last.value === ';' || !next || next.value === '}') return
+
+      context.report({
+        node,
+        message: 'Illustrator needs a semicolon here.',
+        fix: fixer => fixer.insertTextAfter(last, ';')
+      })
+    }
+    return { BreakStatement: check, ContinueStatement: check }
+  }
+}
+
 module.exports = [
   // written by other people
   { ignores: ['illustrator-panel/CSXS/CSInterface.js', 'illustrator-panel/jsx/json.jsx', 'untracked/'] },
@@ -80,6 +101,14 @@ module.exports = [
       'no-empty': ['error', { allowEmptyCatch: true }],
       // declaring the same var twice is harmless
       'no-redeclare': 'off'
+    }
+  },
+  {
+    files: ['illustrator-panel/jsx/*.jsx'],
+    plugins: { pwika: { rules: { 'semicolon-after-jump': semicolonAfterJump } } },
+    rules: {
+      'pwika/semicolon-after-jump': 'error',
+      '@stylistic/semi': 'off' // it would remove them
     }
   }
 ]
