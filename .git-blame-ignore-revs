@@ -1,0 +1,6 @@
+# GitHub skips these commits when it shows who last changed a line.
+# For the same thing in your terminal:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Apply StandardJS's layout to the code
+1199c38dd514953fc1af1503122b853404a75f53

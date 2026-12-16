@@ -1,41 +1,27 @@
 //@target illustrator
 
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/*:::::::::::::::::::::::::::::::::::::::: utilities.jsx */
-
-/*———————————————————————————————————————— CONCATENATEPATH(part1, part2)
-
-    given a part1 and part2, returns a correct path */
-
-function CONCATENATEPATH(part1, part2){
-
+/** Joins two parts of a path with / or \. */
+function CONCATENATEPATH (part1, part2) {
   if (ISMAC) return part1 + '/' + part2
   else return part1 + '\\' + part2
 }
-///
-/*———————————————————————————————————————— DUMPKEYS(obj) */
 
-function DUMPKEYS(obj){
+/** Shows everything an object contains, for debugging. */
+function DUMPKEYS (obj) {
   var str = ''
 
-  for (var i in obj){
-    try{
-      str += '\n'+i+': '+obj[i]
-    }
-    catch(e){
-      str += '\n'+i+': [error]'
+  for (var i in obj) {
+    try {
+      str += '\n' + i + ': ' + obj[i]
+    } catch (e) {
+      str += '\n' + i + ': [error]'
     }
   }
   alert(str)
 }
-///
-/*———————————————————————————————————————— ISWEBPAGE()
 
-    returns true if in a SYNC folder */
-
-function ISWEBPAGE(){
-
+/** @returns {boolean} is the document in front in a SYNC folder, and not in Links? */
+function ISWEBPAGE () {
   var currPath = String(app.activeDocument.path)
 
   if (currPath.indexOf('/') == -1) return false
@@ -46,13 +32,9 @@ function ISWEBPAGE(){
 
   return true
 }
-///
-/*———————————————————————————————————————— STRCONTAINSSYNC(arr, str)
 
-    must work on both ~/Documents/myFiles and C:\Users\Main\myFiles */
-
-function STRCONTAINSSYNC(arg){
-
+/** Works with ~/Documents/myFiles and C:\Users\Main\myFiles. */
+function STRCONTAINSSYNC (arg) {
   var arr
 
   if (arg.indexOf('/') > -1)
@@ -65,7 +47,3 @@ function STRCONTAINSSYNC(arg){
 
   return false
 }
-///
-
-//:::::::::::::::::::::::::::::::::::::::: fin
-

@@ -1,48 +1,39 @@
-
-/*:::::::::::::::::::::::::::::::::::::::: logo.css */
-
-div#logoContainer{ /* matches buttons.css */
-  display:none;
-  height:22px;
-  padding:0 !important;
-  margin: 2.5px 5px 2.5px 5px !important; 
+div#logoContainer {
+  /* matches buttons.css */
+  display: none;
+  height: 22px;
+  padding: 0 !important;
+  margin: 2.5px 5px 2.5px 5px !important;
   vertical-align: middle; /* relative to parent */
 
-
-
   display: flex;
-  align-items: center;  /* vertical centering */
-  justify-content: center; /* optional: horizontal centering */
+  align-items: center;
+  justify-content: center;
 
-
+  /* a band of color in the middle third */
   background: linear-gradient(
     to bottom,
     transparent 0%,
     transparent 33.33%,
-    var(--inputField) 33.33%,   /* color starts */
-    var(--inputField) 66.66%,   /* color ends */
+    var(--inputField) 33.33%,
+    var(--inputField) 66.66%,
     transparent 66.66%,
     transparent 100%
   );
 }
 
-svg#pwikaLogo{
-  display:inline;
-  cursor:pointer;
-  width:77.585px;
-  height:20px;
+svg#pwikaLogo {
+  display: inline;
+  cursor: pointer;
+  width: 77.585px;
+  height: 20px;
 }
 
 #wifiOff,
-#logoArt{
-  transition:0.5s;
+#logoArt {
+  transition: 0.5s;
 }
 
-#wifiOff{
-  fill:#0000;
+#wifiOff {
+  fill: #0000;
 }
-
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
-/*———————————————————————————————————————— configure regular button */
-

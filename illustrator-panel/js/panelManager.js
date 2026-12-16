@@ -1,53 +1,22 @@
-
-/* vim: set foldmethod=marker fmr=/*\—,///: */
-
-/*:::::::::::::::::::::::::::::::::::::::: panelManager.js */
-
-// background-color:var(--panelBg);
-
-/*———————————————————————————————————————— notes
-
-    https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_10.x/Documentation/CEP%2010.0%20HTML%20Extension%20Cookbook.md
-
-    manages size, color & content
-
-    the panel has three states:
-
-    - less
-    - more
-    - closed */
-///
-
-/*———————————————————————————————————————— startup & addListener */
+// Manages the panel's size, colors and contents.
+//
+// CEP is documented at
+// https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_10.x/Documentation/CEP%2010.0%20HTML%20Extension%20Cookbook.md
 
 var panelContentInterval = setInterval(setPanelContent, INTMS)
 
 setPanelColor()
 CEP.addEventListener(CSInterface.THEME_COLOR_CHANGED_EVENT, setPanelColor)
-///
 
-/*:::::::::::::::::::::::::::::::::::::::: interrupt functions */
+/** Shows one of the panel's three states: closed, less or more. */
+function setPanelContent () {
+  document.body.style.backgroundImage = 'none'
 
-/*———————————————————————————————————————— setPanelContent()
-
-    three possibilities :
-    - closed view
-    - less view
-    - more view */
-
-
-function setPanelContent(){
-//elapse(40, `ISPAGE=${ISPAGE}`)
-
-  document.body.style.backgroundImage = 'none';
-
-  if (!ISPAGE){
+  if (!ISPAGE) {
     showClosed()
     return
   }
-//elapse(46, `typeof=${typeof localStorage.more}`)
-//elapse(46, `value=${localStorage.more}`)
-  
+
   if (typeof localStorage.more == 'undefined')
     showLess()
   else if (localStorage.more == 'false')
@@ -55,25 +24,22 @@ function setPanelContent(){
   else
     showMore()
 }
-///
-/*———————————————————————————————————————— setPanelColor()
 
-  https://fenomas.com/2014/09/cep-5-events-en/
-
-  changes body ID to correspond to AI user interface
-  the body ID is keyed to CSS color definitions */
-
-function setPanelColor(){
-
-  var hostEnv  = window.__adobe_cep__.getHostEnvironment()
+/**
+ * Follows the theme of Illustrator: the id of <body> chooses the colors in the CSS.
+ *
+ * See https://fenomas.com/2014/09/cep-5-events-en/
+ */
+function setPanelColor () {
+  var hostEnv = window.__adobe_cep__.getHostEnvironment()
   var skinInfo = JSON.parse(hostEnv).appSkinInfo
-  var color    = skinInfo.panelBackgroundColor.color
+  var color = skinInfo.panelBackgroundColor.color
 
-  switch(color.red) {
-  case  50: INTERFACE = 0; break;
-  case 184: INTERFACE = 2; break;
-  case 240: INTERFACE = 3; break;
-   default: INTERFACE = 1; break; // case 83
+  switch (color.red) {
+    case 50: INTERFACE = 0; break
+    case 184: INTERFACE = 2; break
+    case 240: INTERFACE = 3; break
+    default: INTERFACE = 1; break // case 83
   }
 
   document.body.id = `if_${INTERFACE}`
@@ -81,68 +47,50 @@ function setPanelColor(){
 
   SETDIMACCENT() // because dark accent depends on panel background
 }
-///
 
-/*:::::::::::::::::::::::::::::::::::::::: functions */
-
-/*———————————————————————————————————————— showMore()
-
-    also used in more.js */
-
-function showMore(){
+/** Shows all the buttons. Also used in moreLess.js. */
+function showMore () {
   closedDiv.style.display = 'none'
-   linkMore.style.display = 'none'
+  linkMore.style.display = 'none'
 
-    moreDiv.style.display = 'block'
-    mainDiv.style.display = 'block'
+  moreDiv.style.display = 'block'
+  mainDiv.style.display = 'block'
   bottomDiv.style.display = 'block'
 
-   linkLess.style.display = 'inline'
+  linkLess.style.display = 'inline'
   setPanelSize('bottomDiv')
-  localStorage.more       = 'true'
+  localStorage.more = 'true'
 }
-///
-/*———————————————————————————————————————— showLess()
 
-    also used in more.js */
+/** Shows the main buttons. Also used in moreLess.js. */
+function showLess () {
+  closedDiv.style.display = 'none'
+  moreDiv.style.display = 'none'
+  linkLess.style.display = 'none'
 
-function showLess(){
-  closedDiv.style.display   = 'none'
-    moreDiv.style.display   = 'none'
-   linkLess.style.display   = 'none'
+  mainDiv.style.display = 'block'
+  bottomDiv.style.display = 'block'
 
-      mainDiv.style.display = 'block'
-    bottomDiv.style.display = 'block'
-
-   linkMore.style.display   = 'inline'
+  linkMore.style.display = 'inline'
   setPanelSize('bottomDiv')
-  localStorage.more         = 'false'
+  localStorage.more = 'false'
 }
-///
-/*———————————————————————————————————————— showClosed()
 
-    */
+/** Shows the three buttons used when the document isn't a Pwika page. */
+function showClosed () {
+  moreDiv.style.display = 'none'
+  mainDiv.style.display = 'none'
+  bottomDiv.style.display = 'none'
 
-function showClosed(){
-
-      moreDiv.style.display = 'none'
-      mainDiv.style.display = 'none'
-    bottomDiv.style.display = 'none'
-
-    closedDiv.style.display = 'block'
+  closedDiv.style.display = 'block'
 
   setPanelSize('closedDiv')
 }
-///
-/*———————————————————————————————————————— setPanelSize(referenceObj)
 
-    sets bottom edge of panel to match bottom edge
-    of supplied object */
+let DANGER = false // is the panel docked to a much wider one?
 
-let DANGER = false // panel is docked to much larger panel
-
-function setPanelSize(referenceObj){
-
+/** Lines up the bottom of the panel with the bottom of this object. */
+function setPanelSize (referenceObj) {
   let referenceObject = document.getElementById(referenceObj)
 
   // don't log because it happens every 1/2 second
@@ -155,62 +103,36 @@ function setPanelSize(referenceObj){
   let w, h
 
   if (ISMAC) w = macDefaultWidth
-  else       w = winDefaultWidth
+  else w = winDefaultWidth
 
   h = referenceObject.getBoundingClientRect().bottom
 
-  if(ISMAC){
+  if (ISMAC) {
     let f = CEP.getScaleFactor()
     w = w / f
     h = h / f
   }
 
-  CEP.resizeContent(Math.round(w), Math.round(h)-1)
-
-  //elapse(170, w+': '+mainDiv.getBoundingClientRect().right)
+  CEP.resizeContent(Math.round(w), Math.round(h) - 1)
 
   // window went from extra wide to normal; on macOS this causes interface distortion
-  if (ISMAC && window.innerWidth==Math.round(w) && DANGER==true) 
+  if (ISMAC && window.innerWidth == Math.round(w) && DANGER == true)
     location.reload()
 
   if (window.innerWidth > Math.round(w)) DANGER = true
-  else                                   DANGER = false
-
-  
+  else DANGER = false
 }
-///
-/*———————————————————————————————————————— getInterface()
 
-  https://fenomas.com/2014/09/cep-5-events-en/
-
-  changes body ID to correspond to AI user interface
-  the body ID is keyed to CSS color definitions */
-
-function getInterface() { // did have (event) as arg
-
-  var hostEnv  = window.__adobe_cep__.getHostEnvironment()
+/** @returns {number} the theme of Illustrator, from 0 (dark) to 3 (light) */
+function getInterface () {
+  var hostEnv = window.__adobe_cep__.getHostEnvironment()
   var skinInfo = JSON.parse(hostEnv).appSkinInfo
-  var color    = skinInfo.panelBackgroundColor.color
+  var color = skinInfo.panelBackgroundColor.color
 
-  switch(color.red) {
-  case  50: return 0
-  case 184: return 2
-  case 240: return 3
-   default: return 1
+  switch (color.red) {
+    case 50: return 0
+    case 184: return 2
+    case 240: return 3
+    default: return 1
   }
-
 }
-///
-
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
-/*
-
-I need to check if the width changes from something to 240
-so I need to keep a record of the current width
-
-fixSquash will check: if (oldWidth > 240 and newWidth==240) location.reload()
-
-
-
-*/

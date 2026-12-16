@@ -1,28 +1,25 @@
-<!DOCTYPE html><html><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
 
-<!-- vim: set foldmethod=marker fmr=<\!--—,<\/>: -->
-
-  <!--———————————————————— CSS -->
   <style>
-  
-    *{
-      box-sizing:border-box;
-      overflow:hidden;
+    * {
+      box-sizing: border-box;
+      overflow: hidden;
     }
 
-    body{ background-color:hsl(0  0%  33%); }
+    body { background-color: hsl(0 0% 33%); }
 
-    div#reloader{
-      position:absolute;
-        top:0px; right:1px; /* top is 1px down by default */
-      width:8px;height:8px;
+    div#reloader {
+      position: absolute;
+      top: 0px; right: 1px; /* top is 1px down by default */
+      width: 8px; height: 8px;
     }
 
-    div#reloader.dev{ background-color:#FFF7; }
-  
-  </style></>
+    div#reloader.dev { background-color: #FFF7; }
+  </style>
 
-  <!--———————————————————— external stylesheets -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/illustratorColorDefs.css">
   <link rel="stylesheet" href="css/fonts.css">
@@ -30,201 +27,147 @@
   <link rel="stylesheet" href="css/closed.css">
   <link rel="stylesheet" href="css/more.css">
   <link rel="stylesheet" href="css/logo.css">
-  <link rel="stylesheet" href="css/bottomBar.css"></>
+  <link rel="stylesheet" href="css/bottomBar.css">
 
-  <script type="text/javascript" src="CSXS/CSInterface.js"></script>
+  <script src="CSXS/CSInterface.js"></script>
 
-  <!--———————————————————— javascript -->
   <script>
+    var VERSION = '1.0.7' // also in CSXS/manifest.xml · changing it refreshes the scripts in localStorage
+    var DEV = true // shows the reset square · false for a release
 
-//———————————————————————————————————————— CEP required
+    var CEP = new CSInterface()
+    CEP.setContextMenu('<Menu></Menu>', function () {})
 
-var VERSION        = '1.0.7' // also in CSXS/manifest.xml · changing it refreshes the scripts in localStorage
-var DEV            = true    // shows the reset square · false for a release
-var CEP            = new CSInterface()
-CEP.setContextMenu('<Menu></Menu>', function(){})
+    var TRANSLATE = CEP.initResourceBundle()
+    var ISMAC = CEP.getOSInformation().substring(0, 3) == 'Mac'
+    var PANELPATH = CEP.getSystemPath(SystemPath.EXTENSION)
+    var MYDOCS = CEP.getSystemPath(SystemPath.MY_DOCUMENTS) // has / instead of \ on Windows
+    if (!ISMAC) MYDOCS = MYDOCS.replace(/\//g, '\\')
 
-var TRANSLATE      = CEP.initResourceBundle() 
-var ISMAC          = CEP.getOSInformation().substring(0,3) == 'Mac' // boolean    macOS boolean · set in projectManager.js
-var PANELPATH      = CEP.getSystemPath(SystemPath.EXTENSION)
-var MYDOCS         = CEP.getSystemPath(SystemPath.MY_DOCUMENTS) // has wrong format (/ not \
-if (!ISMAC) MYDOCS = MYDOCS.replace(/\//g, '\\')
+    var HOSTENV = CEP.getHostEnvironment()
+    var LC = HOSTENV.appUILocale.substr(0, 2) // the first part of en_US
+    var AIVERSION = HOSTENV.appVersion
 
-var HOSTENV        = CEP.getHostEnvironment()
-var LC             = HOSTENV.appUILocale.substr(0,2) // en_US
-var AIVERSION      = HOSTENV.appVersion // illustrator version
+    // show errors in an alert
 
-//———————————————————————————————————————— catch errors
-
-window.addEventListener('error', (event)=>{
-  var str = encodeURI(event.message)
+    window.addEventListener('error', (event) => {
+      var str = encodeURI(event.message)
       str = `alert("${event.message}")`
-  CEP.evalScript(str)
-})
+      CEP.evalScript(str)
+    })
 
-/*———————————————————————————————————————— timer
+    // time each step of the startup, in the console
 
-    used to make sure everything is efficient */
+    var d = new Date()
+    var TIMER = d.getTime()
+    var ELAPSEDEPTH = 0
 
-var d              = new Date()
-var TIMER          = d.getTime()
+    console.log('msec  line#   comments...\n———————————————————————————————')
+    elapseGroup(88, `starting Pwika`)
 
-console.log('msec  line#   comments...\n———————————————————————————————')
+    /** Logs a message, with the time since the start and a line number. */
+    function elapse (line, str) {
+      var d = new Date()
+      var t = d.getTime() - TIMER
+      str = fiveDigits(t, 5) + ' #' + fiveDigits(line, 4) + '   ' + str
+      console.log(str)
+    }
 
-var ELAPSEDEPTH = 0
+    /** Same as elapse(), but the messages that follow are folded under this one. */
+    function elapseGroup (line, str) {
+      var d = new Date()
+      var t = d.getTime() - TIMER
+      str = fiveDigits(t, 5) + ' #' + fiveDigits(line, 4) + '   ' + str
+      console.groupCollapsed(str)
+      ELAPSEDEPTH += 1
+    }
 
-function elapse(line, str){
-  var d = new Date()
-  var t = d.getTime() - TIMER
-  str = fiveDigits(t, 5) + ' #' + fiveDigits(line, 4) + '   ' + str
-  console.log(str)
-}
+    function elapseGroupEnd (line, str) {
+      if (ELAPSEDEPTH == 0) return
 
-function elapseGroup(line, str){
-  var d = new Date()
-  var t = d.getTime() - TIMER
-  str = fiveDigits(t, 5) + ' #' + fiveDigits(line, 4) + '   ' + str
-  console.groupCollapsed(str)
-  ELAPSEDEPTH += 1
-}
+      console.groupEnd()
+      ELAPSEDEPTH -= 1
+    }
 
-function elapseGroupEnd(line, str){
-  if (ELAPSEDEPTH == 0) return
-
-  console.groupEnd()
-  ELAPSEDEPTH -= 1
-}
-
-function fiveDigits(i, n){
-  v = '000000' + i
-  return v.slice(0-n)
-}
-
-elapseGroup(88, `starting Pwika`)
-
-
-  </script></>
-
-</head><body>
+    /** Adds zeros before a number, to make it n digits long. */
+    function fiveDigits (i, n) {
+      v = '000000' + i
+      return v.slice(0 - n)
+    }
+  </script>
+</head>
+<body>
 
   <div id="standbyDiv"><div id="standbyBanner"></div></div>
 
-  <div id="reloader" onclick='location.reload()'></div>
+  <div id="reloader"></div>
   <script>
     if (DEV) document.getElementById('reloader').className = 'dev'
 
-    document.getElementById('reloader').onclick = function(event) {
-      if (event.altKey) {
-        location.reload()
-      } else
-        localStorage.clear()
-        location.reload()
+    // a click also clears the saved scripts, option-click doesn't
+    document.getElementById('reloader').onclick = function (event) {
+      if (!event.altKey) localStorage.clear()
+      location.reload()
     }
   </script>
 
-  <!--———————————————————— setup scripts -->
-  <script type="text/javascript" src='js/UTILITIES.js'       ></script>
-  <script type="text/javascript" src='js/jsxLoader.js'       ></script>
-  <script type="text/javascript" src="js/VARIABLES.js"       ></script></>
+  <script src="js/UTILITIES.js"></script>
+  <script src="js/jsxLoader.js"></script>
+  <script src="js/VARIABLES.js"></script>
 
   <div id="newsDiv"></div>
-  
+
   <div id="closedDiv">
-    <input id='buttC1' type=button><input id='buttC2' type=button><input id='buttC3' type=button>
+    <input id="buttC1" type="button"><input id="buttC2" type="button"><input id="buttC3" type="button">
   </div>
-  
+
   <div id="moreDiv">
-    <input id='butt11' type=button><input id='butt12' type=button><br>
-    <input id='butt21' type=button><input id='butt22' type=button><br>
+    <input id="butt11" type="button"><input id="butt12" type="button"><br>
+    <input id="butt21" type="button"><input id="butt22" type="button"><br>
     <hr>
   </div>
 
-  <!--———————————————————— main div -->
   <div id="mainDiv">
 
-    <input id='butt31' class='btnLarge' type=button><div id='logoContainer'><svg id="pwikaLogo"
-      onmouseover="logoArt.style.transform='scale(1.1)'" 
-      onmouseout ="logoArt.style.transform='scale(1.0)'"
+    <input id="butt31" class="btnLarge" type="button"><div id="logoContainer"><svg id="pwikaLogo"
+      onmouseover="logoArt.style.transform='scale(1.1)'"
+      onmouseout="logoArt.style.transform='scale(1.0)'"
       xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 90 22">
-      <path id="logoArt" style="transform-origin: 50% 50%;" 
+      <path id="logoArt" style="transform-origin: 50% 50%;"
     d="M23.35,6h2.857v10h-2.857V6ZM19.065,6v10h-10v4.286h-2.857V6h12.857ZM16.208,13.143v-4.286h-7.143v4.286h7.143ZM30.493,17.429h2.857V6h-2.857v11.429ZM37.636,16h2.857V6h-2.857v10ZM44.779,16h2.857V6h-2.857v10ZM44.779,3.857h2.857V1h-2.857v2.857ZM66.348,6h-3.299l-2.062,3.571h-6.208V1h-2.857v20h2.857v-8.571h6.208l2.062,3.571h3.299l-2.887-5,2.887-5ZM83.792,16l-5.774-10h-3.623l-5.774,10h3.299l4.286-7.423,4.286,7.423h3.299Z"/>
       <path id="wifiOff"  style="transform-origin: 50% 50%;"
     d="M45,21c-1.684,0-3.048-1.365-3.048-3.049s1.365-3.048,3.048-3.048,3.048,1.365,3.048,3.048-1.365,3.049-3.048,3.049ZM36.135,9.985l.311.34c.344.377.926.401,1.328.087,1.996-1.556,4.505-2.484,7.226-2.484s5.23.928,7.226,2.484c.402.314.985.29,1.328-.087l.31-.341c.344-.377.319-.964-.08-1.283-2.411-1.928-5.466-3.083-8.786-3.083s-6.375,1.154-8.786,3.083c-.398.319-.423.906-.08,1.283ZM39.246,13.396l.311.341c.344.377.925.398,1.343.105,1.162-.815,2.577-1.294,4.101-1.294s2.939.479,4.101,1.294c.418.293.999.272,1.343-.105l.311-.341c.344-.377.319-.966-.089-1.271-1.581-1.184-3.543-1.887-5.666-1.887s-4.085.702-5.666,1.887c-.408.306-.433.894-.089,1.271ZM33.024,6.573l.311.34c.344.377.926.402,1.322.079,2.824-2.302,6.425-3.683,10.344-3.683s7.52,1.382,10.344,3.683c.396.322.978.298,1.322-.079l.311-.34c.344-.377.318-.963-.075-1.288-3.236-2.675-7.384-4.285-11.901-4.285s-8.665,1.609-11.901,4.285c-.393.325-.419.911-.075,1.288Z" fill="red"/>
     </svg></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
     <br>
-    <input id='butt41' class='btnLarge' type=button><input id='butt42' class='btnMed'   type=button><input id='butt43' class='btnSmall' type=button>
-  </div></>
-  
-  <!--———————————————————— bottom div -->
+    <input id="butt41" class="btnLarge" type="button"><input id="butt42" class="btnMed" type="button"><input id="butt43" class="btnSmall" type="button">
+  </div>
+
   <div id="bottomDiv">
-    <a id='linkMore' ></a>
-    <a id='linkLess' ></a> &nbsp;&nbsp;
-    <a id='linkHelp' ></a> &nbsp;&nbsp;
-    <a id='linkInfo'></a> 
-  </div></>
+    <a id="linkMore"></a>
+    <a id="linkLess"></a> &nbsp;&nbsp;
+    <a id="linkHelp"></a> &nbsp;&nbsp;
+    <a id="linkInfo"></a>
+  </div>
 
-  <script type="text/javascript" src="js/projectManager.js"       ></script>
+  <script src="js/projectManager.js"></script>
 
-  <!--———————————————————— button scripts -->
-  <script type="text/javascript" src="js/news.js"                 ></script>
-  <script type="text/javascript" src="js/openFolder.js"           ></script>
-  <script type="text/javascript" src="js/open.js"                 ></script>
-  <script type="text/javascript" src="js/reopen.js"               ></script>
-  <script type="text/javascript" src="js/launchSite.js"           ></script>
-  <script type="text/javascript" src="js/launchCloud.js"          ></script>
-  <script type="text/javascript" src="js/createGroup.js"          ></script>
-  <script type="text/javascript" src="js/changeCase.js"           ></script>
-  <script type="text/javascript" src="js/logo.js"                 ></script>
-  <script type="text/javascript" src="js/checkAndRepair.js"       ></script>
-  <script type="text/javascript" src="js/save.js"                 ></script>
-  <script type="text/javascript" src="js/moreLess.js"             ></script>
-  <script type="text/javascript" src="js/help.js"                 ></script>
-  <script type="text/javascript" src="js/infoDialog.js"           ></script></>
+  <script src="js/news.js"></script>
+  <script src="js/openFolder.js"></script>
+  <script src="js/open.js"></script>
+  <script src="js/reopen.js"></script>
+  <script src="js/launchSite.js"></script>
+  <script src="js/launchCloud.js"></script>
+  <script src="js/createGroup.js"></script>
+  <script src="js/changeCase.js"></script>
+  <script src="js/logo.js"></script>
+  <script src="js/checkAndRepair.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/moreLess.js"></script>
+  <script src="js/help.js"></script>
+  <script src="js/infoDialog.js"></script>
 
-  <script type="text/javascript" src="js/panelManager.js"         ></script>
-  <script type="text/javascript" src="js/usage.js"                ></script>
+  <script src="js/panelManager.js"></script>
+  <script src="js/usage.js"></script>
 
-</body></html>
+</body>
+</html>

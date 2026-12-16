@@ -1,12 +1,5 @@
-
-/*:::::::::::::::::::::::::::::::::::::::: closed.css */
-
-div#closedDiv{
-  display:none;
-  padding-top:0;
-  padding-bottom:5px;
+div#closedDiv {
+  display: none;
+  padding-top: 0;
+  padding-bottom: 5px;
 }
-
-
-/*:::::::::::::::::::::::::::::::::::::::: fin */
-
