@@ -84,7 +84,7 @@ function directoryListFilter(result){
 
   var jsxList = result.split('|')
 
-  for (x=0; x<jsxList.length; x++){
+  for (var x=0; x<jsxList.length; x++){
     if (jsxList[x].slice(-4) != '.jsx'){
       jsxList.splice(x, 1)
       x -= 1

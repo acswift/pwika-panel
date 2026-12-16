@@ -23,6 +23,8 @@ function LERT(msg){
     currently JSON is sent in stringified format */
 
 
+var JSONCOUNT = 3600000/500
+
 function VARTOCEP(varName, val){
 
   //—————————————————————————————————————— initialization
@@ -47,8 +49,6 @@ function VARTOCEP(varName, val){
 
   else if (typeof val == 'object'){
     if (varName == 'MANIFEST') return true
-
-    if (typeof JSONCOUNT == 'undefined') JSONCOUNT = 3600000/500
 
     JSONCOUNT += 1
 
@@ -121,7 +121,7 @@ function GETREMOTEFILE(passthrough, path, callback) {
 
     takes passthrough variable, path, and callback function
 
-    no choice of source — there's only one local source */
+    no choice of source — there's only one local source */
 
 function GETLOCALFILE(passthrough, path, callback){
 
@@ -339,9 +339,9 @@ function STRTOHSLARRAY(str){
 
 function HSLTORGBARRAY(hslArr){
 
-  h = hslArr[0]/360
-  s = hslArr[1]/100
-  l = hslArr[2]/100
+  var h = hslArr[0]/360
+  var s = hslArr[1]/100
+  var l = hslArr[2]/100
 
   var r, g, b
 

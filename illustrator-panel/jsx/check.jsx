@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 /* vim: set foldmethod=marker fmr=/*\—,///: */
 
@@ -119,8 +119,8 @@ function checkAndRepair(){
 
   /*—————————————————————————————————————— restore layer & pageItem states */
 
-  var res1 = restoreItemStates(doc, itemArray)
-  var res2 = restoreLayerStates(doc, stateArray)
+  restoreItemStates(doc, itemArray)
+  restoreLayerStates(doc, stateArray)
   ///
   /*—————————————————————————————————————— sort image messages into success/failed
   
@@ -246,7 +246,6 @@ function fixEmbeddedImage(doc, originalImage){
     }
    
     var moveMatrix  = app.getScaleMatrix(100,-100)
-    var totalMatrix = concatenateRotationMatrix(moveMatrix, 10) // maybe has an effect — test when done
     replacementImage.transform(moveMatrix)
   }
   ///
@@ -305,7 +304,7 @@ function fixPlacedImage(doc, image){
 
   /*—————————————————————————————————————— no file */
 
-  try{ var x = image.file } // didn't work with typeof
+  try{ image.file.name } // didn't work with typeof
   catch(e){
     var n
     if (image.name != '') n = image.name
@@ -382,10 +381,6 @@ function fixPlacedImage(doc, image){
 
 function alertChecked(doc){
 
-
-
-  var fileSize = getFileSize(doc)
-
   var title = doc.name
   var bodyParts = []
 
@@ -408,7 +403,7 @@ function alertChecked(doc){
     return false
   }
 
-  body = bodyParts.join('\n\n')
+  var body = bodyParts.join('\n\n')
   var msg = decodeURI(title + '\n' + body)
 
   var d = new Date()
@@ -566,9 +561,8 @@ function checkSupportedFormat(img){
   catch(e){ return true }
 
   var ext = parts[parts.length - 1]
-  var neme = img.file.name
 
-  const legalImages = /ai|pdf|jpg|jpeg|png|gif/gi
+  var legalImages = /ai|pdf|jpg|jpeg|png|gif/gi
 
   if (ext.match(legalImages) === null)
     return false
@@ -625,8 +619,6 @@ function restoreLayerStates(obj, stateArray){
 //  alert('layer: '+thisData[2]+'\nvisible: '+thisData[0]+' • locked: '+thisData[1])
     layer.visible = thisData[0]
     layer.locked  = thisData[1]
-    var debugName = thisData[2]
-
   }
   return stateArray
 }

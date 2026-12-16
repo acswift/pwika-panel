@@ -58,8 +58,6 @@ obj.style.display = 'inline'
   opens folder based on localStorage lastPath */
 
 obj.addEventListener('mouseup', (evn) => {
-  var alt = evn.altKey
-
   standbyBanner.innerHTML = TRANSLATE.saving
   standbyDiv.style.display='flex'
 

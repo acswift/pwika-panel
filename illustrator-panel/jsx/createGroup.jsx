@@ -1,4 +1,4 @@
-#target illustrator  
+//@target illustrator
 
 //:::::::::::::::::::::::::::::::::::::::: createGroup.js / createGroup.jsx
 
