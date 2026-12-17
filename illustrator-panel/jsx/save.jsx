@@ -29,15 +29,17 @@ function savePages (saveAll) {
     prepareLayers(doc) // unlock & make visible all layers, delete template layers
 
     if (isValid(doc)) {
-      if (doc.artboards.length == 1) {
-        if (exportSvgFile(doc)) filesSaved += 1
-      } else {
-        if (exportSvgFiles(doc)) filesSaved += 1
-      }
+      var exported
+      if (doc.artboards.length == 1) exported = exportSvgFile(doc)
+      else exported = exportSvgFiles(doc)
 
       app.undo()
-      var aiFile = new File(originalPath)
-      doc.saveAs(aiFile, aiSaveOptions())
+
+      if (exported) {
+        filesSaved += 1
+        var aiFile = new File(originalPath)
+        doc.saveAs(aiFile, aiSaveOptions())
+      } else ERRORS.push(doc.name + ' ' + TRANSLATE[LC].svgIncomplete)
     } else app.undo()
 
     if (!saveAll) break
@@ -60,7 +62,11 @@ function savePages (saveAll) {
   else return 'noPagesSaved'
 }
 
-/** Exports a page that has a single artboard. */
+/**
+ * Exports a page that has a single artboard.
+ *
+ * @returns {boolean} false if the SVG wasn't finished in time
+ */
 function exportSvgFile (doc) {
   var svgFolder = getFolderPath(doc) // string
   var svgFilePath = CONCATENATEPATH(svgFolder, makeSvgName(doc, 0))
@@ -74,9 +80,7 @@ function exportSvgFile (doc) {
   addViewboxReference()
 
   doc.exportFile(svgFile, ExportType.WOSVG, svgOpts)
-  repairViewbox(doc, svgFile)
-
-  return true
+  return repairViewbox(doc, svgFile)
 }
 
 /** Exports a page that has several artboards, as one SVG for each. */
@@ -129,7 +133,9 @@ function issueListAlert (count, startMs) {
   if (WARNINGS.length > 0)
     body += '\n' + WARNINGS.join('\n')
 
-  body += '\n' + TRANSLATE[LC].pleaseCheckRepair
+  // Check & Repair can't help with an export that failed
+  if (WARNINGS.length > 0)
+    body += '\n' + TRANSLATE[LC].pleaseCheckRepair
 
   alert(title + body)
   return true
@@ -175,20 +181,44 @@ function replaceViewboxCoords (svgSource, viewBox) {
   return svgSource
 }
 
-/** Rewrites the viewBox of an exported file, so that it matches the artboard. */
+/**
+ * Reads an exported file once it's complete.
+ *
+ * exportFile() returns before Illustrator has finished writing the SVG, so the
+ * file can be missing or cut short at first.
+ *
+ * @returns {string} the SVG, or '' if it's still incomplete after 30 seconds
+ */
+function readFinishedSvg (svgFile) {
+  var deadline = new Date().getTime() + 30000
+
+  while (new Date().getTime() < deadline) {
+    if (svgFile.open('r')) {
+      var svgSource = svgFile.read()
+      svgFile.close()
+
+      if (svgSource.indexOf('COORDS00" ') > -1 && svgSource.indexOf('</svg>') > -1)
+        return svgSource
+    }
+
+    $.sleep(100)
+  }
+
+  return ''
+}
+
+/**
+ * Rewrites the viewBox of an exported file, so that it matches the artboard.
+ *
+ * @returns {boolean} false if the SVG wasn't finished in time
+ */
 function repairViewbox (doc, svgFile) {
   var viewBox = artboardDimensions(doc, 0)
 
-  var tries = 10000
+  var svgSource = readFinishedSvg(svgFile)
+  if (svgSource == '') return false
 
-  while (tries > 0 && !svgFile.open('r'))
-    tries -= 1
-
-  if (tries == 0) return false
-
-  var svgSource = svgFile.read()
   svgSource = replaceViewboxCoords(svgSource, viewBox)
-  svgFile.close()
 
   svgFile.open('w')
   svgFile.write(svgSource)
